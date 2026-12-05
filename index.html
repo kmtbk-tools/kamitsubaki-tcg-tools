@@ -2211,7 +2211,8 @@ function render(){
   const d = g.dice, die = $('die');
   if (OV && d) lastDie = d.n;
   if (d && d.n !== lastDie){
-    if (Math.abs(Date.now() - d.n) < 8000 && g.dcl !== d.n){
+    // 端末ごとの時計のずれで演出が出ないことがあったため、振った端末の時刻とは比べない（古いサイコロは接続直後・再読み込み・戻すで lastDie を合わせて再生しない）
+    if (g.dcl !== d.n){
       // 自分がサイコロをはじこうとしている最中に相手が振ったら、画面はそのままにして結果だけ知らせる
       if (diceStage && diceStage.classList.contains('picking') && !pendingThrow) toast(`${d.by} がサイコロを振りました：${d.v}`);
       else playDice(d);
