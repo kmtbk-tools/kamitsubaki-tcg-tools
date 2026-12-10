@@ -70,6 +70,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
 .btn.danger.armed{background:#7a2335;border-color:#c0475f}
 .field{background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;min-height:40px}
+.nmrow{flex-wrap:nowrap} .nmrow .slabel{min-width:4.5em} .nmfield{flex:1 1 auto;min-width:0;width:auto;max-width:20em;font-size:16px}
 #joincode{width:6.5em;text-transform:uppercase;letter-spacing:.25em;font-family:var(--f-num);font-size:20px;font-weight:700}
 .roomcode{font-family:var(--f-num);font-size:34px;font-weight:700;letter-spacing:.25em;color:var(--gold);line-height:1}
 .note{font-size:12px;color:var(--muted);margin:0}
@@ -161,7 +162,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 @media (prefers-reduced-motion:reduce){.die.rolling{animation:none}}
 .judge{display:flex;flex-direction:column;font-size:12px;line-height:1.35;min-width:0}
 .judge span{color:var(--dim)} .judge span.y{color:var(--ok)}
-.judge .by{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.judge .by{color:var(--muted);font-size:11px;overflow-wrap:anywhere}   /* 切れないように2行まで折り返す */
 .log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
 .log li{display:flex;gap:8px;color:var(--muted)}
 .log li time{color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 auto}
@@ -331,6 +332,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .compact .mini .stats{flex-wrap:nowrap;gap:8px;overflow:hidden}
 .compact .mini .st{font-size:19px}
 .mini .st.lim .ic{width:22px;height:22px}
+.mini .st.lim{flex:0 0 auto;white-space:nowrap}   /* LIMITED は縮めない（強力なカードの印なので常に読めるように） */
 .swapchip{border:1px solid var(--line);background:var(--panel);color:var(--fg);font-size:14px;padding:2px 9px;cursor:pointer}
 .mini .st.lim small{font-size:11px;color:#7fd88f;font-family:var(--f-body);font-weight:700} .mini .st.lim.used .ic{filter:grayscale(1);opacity:.5} .mini .st.lim.used small{color:var(--dim)}
 .compact .mini .chip{font-size:10px;padding:1px 6px}
@@ -598,7 +600,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
   .compact #endturn{white-space:nowrap}
   .compact #undo,.compact #reset2{white-space:nowrap}
 }
-.swipe-on #die{touch-action:none}
+#die{touch-action:none}
 .dpick{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--fg);font-size:14px;letter-spacing:.08em;display:none}
 .dpick small{display:block;color:var(--muted);font-size:11px;margin-top:4px;letter-spacing:0}
 .dstage.picking .dpick{display:block}
@@ -620,6 +622,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .compact .diewrap{grid-area:die;align-self:center}
 .dicen{position:absolute;right:-7px;top:-7px;min-width:22px;height:20px;padding:0 4px;border-radius:10px;border:1px solid var(--line);background:#2a2140;color:var(--muted);font-size:11px;font-weight:700;line-height:18px;z-index:1}
 .dicen.multi{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+.die .dgo{font-family:var(--f-body);font-size:15px;font-weight:700;letter-spacing:.02em;color:#3d3552}
 .die .dvals{font-size:13px;line-height:1.05;letter-spacing:.04em;padding:0 3px;word-break:break-all;font-family:var(--f-num)}
 .die .dvals.many{font-size:10.5px;letter-spacing:0;padding:0 2px}
 .dstage.picking .dmover{cursor:grab;touch-action:none}
@@ -729,11 +732,19 @@ body.ovmode>*:not(#ov){display:none!important}
 .nz-mini .ol.view-focus .mini .st.nz{display:none}
 @media (min-width:1000px){ .ol.view-focus.compact .mini,.ol.view-focus .mini{flex-wrap:wrap;row-gap:6px} .ol.view-focus .mini .stats{flex-wrap:wrap;flex:1 1 100%;order:5} .ol.view-focus .mini .mname{max-width:12em} }
 @media (max-width:599px){
-  .ol.view-focus .mini .mname{max-width:4.2em;font-size:12px}
+  /* 名前を切らない：1行に入らないときだけ2段に（1段目：名前・LIMITED、2段目：VOL・魔力・上限）。「プレイ…」と切れていたため */
+  .ol.view-focus .mini{flex-wrap:wrap;row-gap:5px}
+  .ol.view-focus .mini .mname{max-width:none;flex:0 1 auto;min-width:0;font-size:13px}
+  .ol.view-focus .mini .stats{flex:0 0 auto}
+  .ol.view-focus .mini .swap{display:none}   /* 観戦中の切り替えは下のパネルの ⇅ で（重複して名前の場所を取っていたため） */
   .ol.view-focus .mini .chip.role{display:none}
   .ol.view-focus .mini .stats{gap:7px}
   .ol.view-focus .mini .st{font-size:18px}
   .nz-mini .ol.view-focus .mini .st.nz{display:none}
+}
+@media (max-width:380px){   /* 幅の狭いスマホは2段に：1段目に名前・LIMITED・上限、2段目に VOL と魔力 */
+  .ol.view-focus .mini .st.lim .ic{width:22px;height:22px}   /* LIMITED は強力なカードの印なので小さくしない */
+  .player .chip.ro{display:none}   /* 「閲覧のみ」は上の観戦バーで分かるので、狭い画面では隠して LIMITED が切れないように */
 }
 .watchbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:6px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
 .watchbar[hidden]{display:none}
@@ -869,6 +880,12 @@ body.ovmode>*:not(#ov){display:none!important}
 
         
     
+      <div class="sgroup" id="namegroup">
+        <h2 class="sh">名前</h2>
+        <div class="srow nmrow" data-np="p1"><label class="slabel" for="nm-p1" data-nl="p1">P1</label><input class="field nmfield" id="nm-p1" data-np="p1" maxlength="20" enterkeyhint="done" autocomplete="off"></div>
+        <div class="srow nmrow" data-np="p2"><label class="slabel" for="nm-p2" data-nl="p2">P2</label><input class="field nmfield" id="nm-p2" data-np="p2" maxlength="20" enterkeyhint="done" autocomplete="off"></div>
+        <p class="note">サイコロの結果や記録に出る名前です。</p>
+      </div>
       <div class="sgroup">
         <h2 class="sh">この対戦</h2>
         <div class="srow resetrow"><button class="btn danger" id="reset3" data-label="対戦をリセット" data-armed="もう一度押すとリセット">対戦をリセット</button><button class="btn" id="refirst">先攻・後攻を決め直す</button></div>
@@ -889,7 +906,6 @@ body.ovmode>*:not(#ov){display:none!important}
         <label class="check" id="wakewrap"><input type="checkbox" id="wake"> 画面を消さない</label>
         <label class="check"><input type="checkbox" id="nzmini" checked> <span>VOLノイズを1行に小さく表示<small class="note">ほかの項目を大きく見やすくします。「VOLノイズ」の文字をタップしても開閉できます</small></span></label>
         <label class="check"><input type="checkbox" id="nopm"> <span>＋−ボタンを隠して丸を大きく（「自分だけ」のとき）<small class="note">丸をタップでその数に。光っている一番上の丸をもう一度タップすると1つ減ります（0にもできます）。VOLノイズの＋−は残ります</small></span></label>
-        <label class="check"><input type="checkbox" id="swipe"> <span>サイコロを画面に出してスワイプで投げる<small class="note">サイコロのボタンを押すと画面にサイコロが出ます。指ではじいた方向に転がります</small></span></label>
       </div>
     </div>
 
@@ -948,8 +964,8 @@ body.ovmode>*:not(#ov){display:none!important}
       </div>
       <label class="check" id="artistwrap"><input type="checkbox" id="artist"> <span class="long">手札からArtistを出した（1ターン1枚）</span><span class="short">Artist済</span></label>
       <div class="ctrlrow">
-        <span class="diewrap"><button class="die" id="die" aria-label="サイコロを振る">–</button></span>
-        <div class="judge" id="judge"><span>・4以上</span><span>・偶数／奇数</span><span class="by">タップで出してスワイプ・長押しで個数</span></div>
+        <span class="diewrap"><button class="die" id="die" aria-label="サイコロを振る"><span class="dgo">振る</span></button></span>
+        <div class="judge" id="judge"><span>・4以上</span><span>・偶数／奇数</span><span class="by">タップで振る・長押しで個数</span></div>
         <button class="btn primary" id="endturn">ターン終了</button>
         <button class="btn" id="undo" aria-label="直前の操作を戻す">↶ 戻す</button>
         <button class="btn" id="setbtn2">設定</button>
@@ -1532,7 +1548,7 @@ function normThrow(p){
 // 先攻・後攻決め：2人がそれぞれ1個ずつ振る。大きい目の人が選ぶ（同じ目なら振り直し）
 function decideFirst(){
   if (mode === 'online' && seat === 'watch'){ toast('観戦中は操作できません'); return; }
-  if ($('swipe').checked && mode === 'offline') openDicePicker('fp'); else rollFirst(null);
+  if (mode === 'offline') openDicePicker('fp'); else rollFirst(null);
 }
 function rollFirst(throws, vals, n){
   const [a, b] = vals || [d6(), d6()];
@@ -1710,8 +1726,8 @@ function updateMini(p){
   el.classList.toggle('turn', isTurn);
   el.innerHTML = `<span class="mname">${esc(s.name)}</span>
     <span class="chip role">${roleLabel(p)}</span>${isTurn ? '<span class="chip turn">手番</span>' : ''}${mode === 'online' && seat === p ? '<span class="chip me">あなた</span>' : ''}
+    <span class="st lim${s.lu ? ' used' : ''}" aria-label="LIMITED ${s.lu ? '使用済み' : '使える'}">${IC.lim}<small>${s.lu ? '済' : '使える'}</small></span>
     <span class="stats">
-      <span class="st lim${s.lu ? ' used' : ''}" aria-label="LIMITED ${s.lu ? '使用済み' : '使える'}">${IC.lim}<small>${s.lu ? '済' : '使える'}</small></span>
       <span class="st vol" aria-label="VOL">${IC.vol}${s.vol}</span>
       <span class="st nz" aria-label="ノイズ">${IC.noise}${s.noise}${s.mn ? `<small>/${capOf(p,'noise')}</small>` : ''}</span>
       <span class="st a" aria-label="魔力α">${IC.a}${s.a}${s.ma ? `<small>/${capOf(p,'a')}</small>` : ''}</span>
@@ -1847,7 +1863,7 @@ function closeDice(){
 }
 // サイコロボタンの表示（複数のときは出目を並べる）
 function dieFace(d){
-  if (!d || d.k === 'fp') return '–';
+  if (!d || d.k === 'fp') return '<span class="dgo">振る</span>';   // まだ振っていない・先攻決めのあとは「振る」と表示（「–」ではサイコロのボタンだと分かりにくかったため）
   const vs = d.vs && d.vs.length ? d.vs : [d.v];
   return vs.length === 1 ? pipSVG(vs[0]) : `<span class="dvals${vs.length > 3 ? ' many' : ''}">${vs.join(' ')}</span>`;
 }
@@ -2166,7 +2182,6 @@ function render(){
   app.classList.toggle('flip', flipOn());
   app.classList.toggle('compact', compact);
   app.classList.toggle('m-off', mode === 'offline');
-  app.classList.toggle('swipe-on', $('swipe').checked);
   app.classList.toggle('ctrl-flip', mode === 'offline' && viewMode === 'equal' && flipOn() && !!S.game.first && S.game.active === other(bigP));
   document.body.classList.toggle('compact-body', compact);
   document.body.classList.toggle('nz-mini', noiseMini); document.body.classList.toggle('nopm', noPM); $('nopm').checked = noPM; $('nzmini').checked = noiseMini;
@@ -2196,6 +2211,15 @@ function render(){
   $('winall').hidden = !(hp && S[hp].vol >= 10 && !winHidden.has(hp));
   if (!$('winall').hidden) $('winall-h').textContent = `${pn(hp)} の勝利`;
   $('panel-top').setAttribute('aria-label', pn(top)); $('panel-bottom').setAttribute('aria-label', pn(bottom));
+  // 設定画面の名前欄：変えられる席だけ表示（オンラインでは自分の席。観戦中は出さない）
+  let anyName = false;
+  for (const p of ['p1','p2']){
+    const ok = canEdit(p) && !(mode === 'online' && seat === 'watch'), row = document.querySelector(`.nmrow[data-np="${p}"]`), inp = $('nm-' + p);
+    row.hidden = !ok; anyName = anyName || ok;
+    document.querySelector(`[data-nl="${p}"]`).textContent = mode === 'online' && seat === p ? `あなた（${p.toUpperCase()}）` : p.toUpperCase();
+    if (document.activeElement !== inp) inp.value = S[p].name || '';
+  }
+  $('namegroup').hidden = !anyName;
 
   const g = S.game;
   $('turnline').innerHTML = g.first ? `${esc(pn(g.active))} の番<small>${g.active === g.first ? '先攻' : '後攻'} ${Math.ceil((g.turn||1)/2)}ターン目</small>` : '先攻・後攻を決めましょう';
@@ -2207,6 +2231,7 @@ function render(){
   $('undo').hidden = mode === 'online' && seat !== 'p1' && seat !== 'p2'; $('undo').disabled = mode === 'online' ? !onHist.length : !hist.length;
   $('compactbtn2').textContent = compact ? '詳細' : '簡潔';
   setBtnLabel($('endturn'), !g.first ? '先攻・後攻' : oppTurn ? '相手の手番' : 'ターン終了');
+  $('endturn').classList.toggle('primary', !!g.first);   // 先攻・後攻が決まるまでは金色にしない（使わない人も多く、一番目立つ必要はないため）
 
   const d = g.dice, die = $('die');
   if (OV && d) lastDie = d.n;
@@ -2232,7 +2257,7 @@ function render(){
     js[0].className = d && d.v >= 4 ? 'y' : ''; js[0].textContent = (d && d.v >= 4 ? '✓ ' : '・') + '4以上';
     js[1].className = d && d.v % 2 === 0 ? 'y' : ''; js[1].textContent = !d || d.k === 'fp' ? '・偶数／奇数' : (d.v % 2 === 0 ? '✓ 偶数' : '・奇数');
   }
-  js[2].textContent = d ? (d.k === 'fp' ? '先攻決めのサイコロ' : `${d.by} が振りました`) : `タップで${diceN}個出してスワイプ・長押しで個数`;
+  js[2].textContent = d ? (d.k === 'fp' ? '先攻決めのサイコロ' : `${d.by} が振りました`) : `タップで${diceN}個振る・長押しで個数`;
 
   // 先攻・後攻のポップアップ：まだ決まっていなければ出す（閉じたら「先攻・後攻」ボタンで開き直せる）
   prevFirst = g.first;
@@ -2437,6 +2462,12 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => {
+  if (e.target.classList.contains('nmfield')){   // 設定画面の名前欄
+    const p = e.target.dataset.np;
+    if (!canEdit(p)) return;
+    patch(p, {name: e.target.value.trim().slice(0,20) || (p === 'p1' ? 'プレイヤー1' : 'プレイヤー2')});
+    return;
+  }
   if (e.target.classList.contains('pname')){
     const p = e.target.closest('.player').dataset.p;
     if (!canEdit(p)) return;
@@ -2444,7 +2475,7 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.classList.contains('pname')) e.target.blur();
+  if (e.key === 'Enter' && (e.target.classList.contains('pname') || e.target.classList.contains('nmfield'))) e.target.blur();
 });
 const swapBig = () => { bigP = other(bigP); render(); };
 $('mini').addEventListener('click', e => { if (e.target.closest('[data-capsheet]')) return; if (mode === 'online' && (seat === 'p1' || seat === 'p2')) return; swapBig(); });   // オンラインの対戦者は相手の1行を押しても切り替えない
@@ -2460,7 +2491,7 @@ $('capsheet').addEventListener('click', e => { if (e.target === $('capsheet')) $
 // サイコロを押すと、まず振る個数を選ぶメニューを出す（選ぶとすぐ振る。スワイプ設定時ははじく画面へ）
 function closeDiceMenu(){ const m = $('dicemenu'); if (m) m.remove(); }
 // サイコロ：タップで前回と同じ個数をすぐ振る。長押し（0.45秒）で個数を選ぶメニュー
-function rollNow(){ if ($('swipe').checked) openDicePicker(); else roll(); }
+function rollNow(){ openDicePicker(); }   // サイコロは常に画面に出して、指ではじいて投げる
 function openDiceMenu(){
   if (mode === 'online' && seat === 'watch'){ toast('観戦中は操作できません'); return; }
   const m = document.createElement('div'); m.className = 'dicemenu'; m.id = 'dicemenu'; m.setAttribute('role', 'menu');
@@ -2557,10 +2588,9 @@ async function setWake(on, quiet){
 }
 if (!('wakeLock' in navigator)) $('wakewrap').hidden = true;
 $('wake').checked = store.get('kt-wake') !== '0';
-$('swipe').checked = true; $('swipe').closest('label').style.display = 'none';   // サイコロは常に画面に出してスワイプで投げる（設定は廃止）
 $('nzmini').onchange = e => setNoiseMini(e.target.checked);
 $('nopm').onchange = e => { noPM = e.target.checked; store.set('kt-nopm', noPM ? '1' : '0'); render(); };
-$('swipe').onchange = e => { store.set('kt-swipe', e.target.checked ? '1' : '0'); render(); };
+try { localStorage.removeItem('kt-swipe'); } catch(e){}   // 廃止した「スワイプで投げる」設定の保存値を片付ける
 $('wake').onchange = e => { store.set('kt-wake', e.target.checked ? '1' : '0'); setWake(e.target.checked); };
 const wantWake = () => 'wakeLock' in navigator && $('wake').checked && document.visibilityState === 'visible' && !wl;
 document.addEventListener('visibilitychange', () => { if (wantWake()) setWake(true, true); });
