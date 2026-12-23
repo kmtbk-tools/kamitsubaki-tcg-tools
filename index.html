@@ -1064,6 +1064,66 @@ body.ovmode>*:not(#ov){display:none!important}
 .winbtns{display:grid;gap:10px;justify-items:center} .winbtns .winnext{min-height:52px;min-width:220px;padding:8px 24px;border-radius:14px;font-size:17px;font-weight:700}
 .winbtns .winnext.armed{background:#7a2233;border-color:#c9556a;color:#fff} .winbtns .row{justify-content:center;gap:10px} .winbtns .row .btn{min-height:44px}
 @media (max-height:540px){ .winbtns{gap:8px} .winbtns .winnext{min-height:46px;min-width:180px} .winbtns .row .btn{min-height:40px} }
+/* ===== 1人で使う：丸だけで操作（＋−なし、ノイズは名前の横） ===== */
+.nzpill{display:none}
+.solo.pm0 .phead .chip.role{display:none}
+.nz-mini .solo.pm0 #panel-bottom .nzpill{display:inline-flex;flex:0 0 auto;height:40px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--btn-line)}
+.nzpill button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:40px;padding:0 13px;border:0;background:none;color:var(--fg);font-size:13px;font-weight:700;white-space:nowrap;border-radius:999px;transition:transform .08s}
+.nzpill button::after{content:'';position:absolute;inset:-4px 0}
+.nzpill button:first-child{display:none;font-size:18px;padding:0 0 0 2px;width:38px} .nzpill.has button:first-child{display:inline-flex} .nzpill.has button+button{padding-left:4px}
+.nzpill i{font-style:normal;font-size:16px;line-height:1} .nzpill b{font-family:var(--f-num);font-weight:800;font-size:22px;line-height:1} .nzpill b:empty{display:none}
+.nz-mini .solo.pm0 #panel-bottom .nzpill.has{background:repeating-linear-gradient(135deg,#4a4468 0 4px,#38325a 4px 8px)} .nzpill.has span{font-size:12px}
+.nzpill button.press{transform:scale(.94)}
+.solo.pm0.compact #panel-bottom .phead{gap:6px}
+.nz-mini .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="noise"]{display:none}
+.solo.pm0.view-focus.compact #panel-bottom .crow .tstep{display:none}
+.solo.pm0.view-focus.compact #panel-bottom .crow.capmode .tcap{display:grid;grid-area:step;grid-template-columns:1fr 1fr;grid-template-rows:1fr;width:100px;height:48px;min-height:0;margin:0;align-self:center}
+.solo.pm0.view-focus.compact #panel-bottom .crow.capmode .tcap button{order:0}
+/* 縦（スマホ・タブレット） */
+@media (max-width:999px) and (orientation:portrait){
+  .solo.pm0.view-focus.compact #panel-bottom .crows{gap:0!important;grid-template-rows:minmax(0,1.7fr) minmax(0,.85fr) repeat(3,minmax(0,1fr))}
+  .nz-mini .solo.pm0.view-focus.compact #panel-bottom .crows{grid-template-rows:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}
+  .solo.pm0.view-focus.compact #panel-bottom .crow,.solo.pm0.view-focus.compact #panel-bottom .crow[data-tk]{grid-row:auto;grid-template-columns:44px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:". pips" "ic pips" "num pips" ". pips"!important;column-gap:8px;row-gap:0;padding:5px 2px!important;border-radius:0;box-sizing:border-box}
+  .solo.pm0.view-focus.compact #panel-bottom .crow.capmode[data-tk]{grid-template-columns:44px minmax(0,1fr) 100px!important;grid-template-areas:". pips step" "ic pips step" "num pips step" ". pips step"!important}
+  .solo.pm0.view-focus.compact #panel-bottom .crow+.crow{border-top:1px solid var(--line-soft)}
+  .solo.pm0.view-focus.compact #panel-bottom .cic{grid-area:ic;height:auto;align-self:center}
+  .solo.pm0.view-focus.compact #panel-bottom .cnum{grid-area:num;text-align:center;align-self:center;padding-top:2px}
+  .solo.pm0.view-focus.compact #panel-bottom .cpips{grid-area:pips;display:flex;height:100%;container-type:size;gap:5px;justify-content:center;align-items:center}
+  .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cpips{display:grid;grid-template-columns:repeat(5,auto);grid-template-rows:repeat(2,auto);align-content:center;gap:6px 5px}
+  .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk] .cp{flex:0 0 auto;width:min(calc((100cqw - 20px) / 5),100cqh,72px);height:auto;max-width:none;max-height:none;aspect-ratio:1}
+  .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cp{width:min(calc((100cqw - 20px) / 5),calc((100cqh - 6px) / 2),72px);font-size:clamp(13px,4.4cqw,20px)}
+  .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="noise"] .cp{width:min(calc((100cqw - 20px) / 5),75cqh,52px);aspect-ratio:3/4}
+}
+@media (max-width:999px) and (max-height:599px) and (orientation:portrait){
+  .solo.pm0.view-focus.compact #panel-bottom .cic .ic{width:28px;height:28px} .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cic .ic{width:36px;height:36px}
+  .solo.pm0.view-focus.compact #panel-bottom .cnum{font-size:24px} .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum{font-size:32px}
+  .solo.pm0.view-focus.compact #panel-bottom .limtog{font-size:13px} .solo.pm0.view-focus.compact #panel-bottom .limtog .ic{width:26px;height:26px}
+}
+@media (min-width:600px) and (max-width:999px) and (min-height:700px) and (orientation:portrait){
+  .solo.pm0.view-focus.compact #panel-bottom .crow,.solo.pm0.view-focus.compact #panel-bottom .crow[data-tk]{grid-template-columns:72px minmax(0,1fr)!important;column-gap:16px}
+  .solo.pm0.view-focus.compact #panel-bottom .cpips{gap:12px} .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cpips{gap:12px}
+  .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk] .cp{width:min(calc((100cqw - 48px) / 5),100cqh,104px)} .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cp{width:min(calc((100cqw - 48px) / 5),calc((100cqh - 12px) / 2),104px)}
+}
+@media (max-width:379px) and (orientation:portrait){ .nzpill button{padding:0 10px} .nzpill.has button:first-child{width:32px} .solo.pm0.view-focus.compact #panel-bottom .limtog{padding-inline:4px 8px;font-size:13px;gap:4px} .solo.pm0.view-focus.compact #panel-bottom .limtog .ic{width:26px;height:26px} .solo.pm0.compact #panel-bottom .phead{gap:4px} }
+@media (max-width:340px) and (orientation:portrait){ .solo.pm0.compact #panel-bottom .phead .pname{font-size:12.5px;min-width:0} .nzpill.has button+button{padding-inline:0 7px;gap:3px} .nzpill.has button:first-child{width:28px} .nzpill i{font-size:14px} .nzpill.has span{font-size:11px} .solo.pm0.view-focus.compact #panel-bottom .limtog .ic{width:22px;height:22px} .solo.pm0.view-focus.compact #panel-bottom .limtog{font-size:12px;padding-inline:4px 5px} }
+/* 横向きのスマホ */
+@media (orientation:landscape) and (max-height:540px) and (max-width:999px){
+  .nz-mini .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"]{grid-row:span 3}
+  .solo.pm0.view-focus.compact #panel-bottom .crow{grid-template-columns:32px minmax(0,1fr) 1.9em}
+  .solo.pm0.view-focus.compact #panel-bottom .crow.capmode{grid-template-columns:32px minmax(0,1fr) 1.9em 100px} .solo.pm0.view-focus.compact #panel-bottom .crow.capmode .tcap{grid-area:auto}
+  .solo.pm0.view-focus.compact #panel-bottom .cic .ic{width:30px;height:30px} .solo.pm0.view-focus.compact #panel-bottom .cnum{font-size:26px}
+  .solo.pm0.view-focus.compact #panel-bottom .cpips{justify-content:center}
+  .solo.pm0.view-focus.compact #panel-bottom .crow:not([data-tk="noise"]) .cp{width:min(calc((100cqw - 20px) / 5),100cqh,64px)}
+  .solo.pm0.view-focus.compact #panel-bottom .crow[data-tk="vol"] .cp{width:min(calc((100cqw - 20px) / 5),calc((100cqh - 6px) / 2),68px)}
+  .nz-mini .solo.pm0 #panel-bottom .nzpill,.nzpill button{height:36px}
+}
+/* PC */
+@media (min-width:1000px) and (min-height:600px){
+  .nz-mini .solo.pm0.view-focus.compact #panel-bottom .crows{grid-template-rows:minmax(0,1.75fr) repeat(3,minmax(0,1fr))}
+  .solo.pm0.view-focus.compact #panel-bottom .crow{grid-template-columns:76px minmax(0,1fr);grid-template-areas:". pips" "ic pips" "num pips" ". pips"}
+  .solo.pm0.view-focus.compact #panel-bottom .crow.capmode{grid-template-columns:76px minmax(0,1fr) 112px;grid-template-areas:". pips step" "ic pips step" "num pips step" ". pips step"}
+  .nzpill button{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1441,8 +1501,9 @@ function loadView(){ viewMode = isSolo() ? 'focus' : store.get(viewKey()) || (mo
 // VOLノイズは使う頻度が低いので、縦向きの簡潔表示では1行に小さくたたむ（初期設定）
 let noiseMini = store.get('kt-nzmini') !== '0';
 function setNoiseMini(v){ noiseMini = v; store.set('kt-nzmini', v ? '1' : '0'); render(); }
-let noPM = store.get('kt-nopm') === '1';   // 自分だけ表示で＋−を隠す
-const noPMActive = () => noPM && viewMode === 'focus' && compact;
+// ＋−を隠して丸だけで操作する。「1人で使う」は最初から隠す（kt-nopm1）、ほかの「自分だけ」は設定でオンにしたときだけ（kt-nopm）
+const noPMOn = () => isSolo() ? store.get('kt-nopm1') !== '0' : store.get('kt-nopm') === '1';
+const noPMActive = () => noPMOn() && viewMode === 'focus' && compact;
 let compact = store.get('kt-compact') === null ? true : store.get('kt-compact') === '1';   // 初めての人は簡潔表示から
 let collapsed = (() => { try { const v = JSON.parse(store.get('kt-collapsed')); if (Array.isArray(v)) return new Set(v); } catch(e){} return new Set(['setup']); })();
 if (store.get('kt-cv') !== '2'){ collapsed.add('cap'); store.set('kt-cv', '2'); store.set('kt-collapsed', JSON.stringify([...collapsed])); }
@@ -1948,6 +2009,7 @@ function buildPanel(el){
       <span class="chip ro" data-f="ro" hidden>閲覧のみ</span>
       <span class="chip turn" data-f="turnchip" hidden>手番</span>
       <button class="chip swapchip" data-swap="1" data-f="swap" hidden aria-label="表示するプレイヤーを切り替え">⇅</button>
+      <span class="nzpill" data-f="nzpill"><button data-act="adj" data-k="noise" data-d="-1" aria-label="VOLノイズ -1">−</button><button data-act="adj" data-k="noise" data-d="1" aria-label="VOLノイズ +1"><span>ノイズ</span><b data-f="nzn"></b><i aria-hidden="true">＋</i></button></span>
       <button class="limtog" data-limtog="1" data-f="limtog">${IC.lim}<span class="lt-pre">LIMITED </span><span data-f="limst">使える</span></button>
     </div>
     <div class="sec" data-sec="vol">
@@ -2039,6 +2101,7 @@ function updatePanel(el, p){
     const d = s[MOD[k]] || 0; q('capd-' + k).textContent = d ? `（${d > 0 ? '+' : ''}${d}）` : '';
   }
   el.querySelectorAll('[data-cap]').forEach(b => b.disabled = !canCap());
+  q('nzpill').classList.toggle('has', s.noise > 0); q('nzn').textContent = s.noise > 0 ? s.noise : '';
   const lt = q('limtog'), armedNow = armedLim === p;
   lt.classList.toggle('used', !!s.lu); lt.classList.toggle('armed', armedNow);
   q('limst').textContent = armedNow ? '戻す？' : (s.lu ? '使用済' : '使える');   // どれも3文字にして、名前の場所が狭くならないように
@@ -2530,11 +2593,11 @@ function render(){
   app.classList.toggle('view-equal', viewMode === 'equal');
   app.classList.toggle('flip', flipOn());
   app.classList.toggle('compact', compact);
-  app.classList.toggle('m-off', mode === 'offline'); app.classList.toggle('solo', isSolo());
+  app.classList.toggle('m-off', mode === 'offline'); app.classList.toggle('solo', isSolo()); app.classList.toggle('pm0', isSolo() && noPMActive());
   $('nextgame').hidden = !isSolo(); for (const x of [$('nextgame'), $('nextgame2')]) if (!x.classList.contains('armed')) setBtnLabel(x, x.dataset.label);
   app.classList.toggle('ctrl-flip', mode === 'offline' && viewMode === 'equal' && flipOn() && !!S.game.first && S.game.active === other(bigP));
   document.body.classList.toggle('compact-body', compact);
-  document.body.classList.toggle('nz-mini', noiseMini); document.body.classList.toggle('nopm', noPM); $('nopm').checked = noPM; $('nzmini').checked = noiseMini;
+  document.body.classList.toggle('nz-mini', noiseMini); document.body.classList.toggle('nopm', noPMOn()); $('nopm').checked = noPMOn(); $('nzmini').checked = noiseMini;
   document.body.classList.toggle('keys', keysOn && finePtr.matches); $('keysbox').hidden = !finePtr.matches; $('keyson').checked = keysOn;
   $('detailon').checked = !compact;
   $('compactbtn').textContent = compact ? '詳細' : '簡潔'; $('compactbtn').title = compact ? 'ヒントやログも見られる詳細表示に切り替え' : 'スクロールなしの簡潔表示に切り替え';
@@ -2587,7 +2650,7 @@ function render(){
   un.setAttribute('aria-label', slipOn ? `直前の操作を戻す（${slip}）` : '直前の操作を戻す');
   $('compactbtn2').textContent = compact ? '詳細' : '簡潔';
   const sOpp = isSolo() && !!g.first && g.active === 'p2', tn = Math.ceil((g.turn || 1) / 2);
-  setBtnLabel($('endturn'), !g.first ? '先攻・後攻' : oppTurn ? '相手の手番' : isSolo() ? `<span class="tmain">${sOpp ? '相手' : '自分'}のターン終了</span><span class="tsub">${sOpp ? '相手' : '自分'}の番・${tn}ターン目</span>` : 'ターン終了');
+  setBtnLabel($('endturn'), !g.first ? '先攻・後攻' : oppTurn ? '相手の手番' : isSolo() ? `<span class="tmain">${sOpp ? '相手' : '自分'}のターン終了</span><span class="tsub">自分は${g.first === 'p1' ? '先攻' : '後攻'}・${tn}ターン目</span>` : 'ターン終了');
   $('endturn').classList.toggle('opp', sOpp);
   $('endturn').classList.toggle('primary', !!g.first && !sOpp);   // 先攻・後攻が決まるまでは金色にしない（使わない人も多く、一番目立つ必要はないため）
 
@@ -2770,7 +2833,7 @@ function popChanges(){
     const pan = document.querySelector(`.player[data-p="${p}"]`); if (!pan) continue;
     for (const k of KS){
       const a = was[p][k], b = cur[p][k]; if (a === b) continue;
-      replay(pan.querySelector(`[data-f="t-${k}"]`), 'bump');
+      replay(pan.querySelector(`[data-f="t-${k}"]`), 'bump'); if (k === 'noise') replay(pan.querySelector('[data-f="nzn"]'), 'bump');
       replay(pan.querySelector(k === 'vol' ? '[data-f="voln"]' : k === 'noise' ? '[data-f="noisen"]' : `[data-f="${k}n"]`), 'bump');
       const lo = Math.min(a, b), hi = Math.max(a, b);
       pan.querySelectorAll(`[data-act="set"][data-k="${k}"]`).forEach(x => { const v = +x.dataset.v; if (v > lo && v <= hi) replay(x, b > a ? 'pop' : 'fade', b > a ? v - lo - 1 : hi - v); });
@@ -3111,8 +3174,10 @@ function setOffline(toSolo){
   if (mode === 'offline' && solo === toSolo){ if (firstVisit){ firstVisit = false; closeSettings(); } return; }
   if (mode !== 'offline'){ teardown(); mode = 'offline'; seat = 'p1'; S = loadJSON('kt-offline') || defaults(); loadHist(); store.set('kt-mode', 'offline'); lastDie = S.game.dice ? S.game.dice.n : null; }
   solo = toSolo; store.set('kt-solo', solo ? '1' : '0'); firstVisit = false; fpClosed = true;
-  loadView(); bigP = followOn() && S.game.first ? S.game.active : 'p1'; closeSettings();
+  loadView(); bigP = followOn() && S.game.first ? S.game.active : 'p1'; closeSettings(); pm0Tip();
 }
+// ＋−がない画面を初めて使うとき、減らし方を1回だけ知らせる
+function pm0Tip(){ if (!noPMActive() || !isSolo() || store.get('kt-tip1')) return; store.set('kt-tip1', '1'); toast('光っている最後の丸を押すと1つ減ります'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 7000); }
 $('m-off').onclick = () => setOffline(false);
 $('m-solo').onclick = () => setOffline(true);
 $('nextgame').onclick = $('nextgame2').onclick = e => resetMatch(e.currentTarget);
@@ -3151,7 +3216,7 @@ $('wake').checked = store.get('kt-wake') !== '0';
 $('keyson').onchange = e => { keysOn = e.target.checked; store.set('kt-keys', keysOn ? '1' : '0'); render(); };
 $('detailon').onchange = e => { compact = !e.target.checked; store.set('kt-compact', compact ? '1' : ''); render(); };
 $('nzmini').onchange = e => setNoiseMini(e.target.checked);
-$('nopm').onchange = e => { noPM = e.target.checked; store.set('kt-nopm', noPM ? '1' : '0'); render(); };
+$('nopm').onchange = e => { store.set(isSolo() ? 'kt-nopm1' : 'kt-nopm', e.target.checked ? '1' : '0'); render(); };
 try { localStorage.removeItem('kt-swipe'); } catch(e){}   // 廃止した「スワイプで投げる」設定の保存値を片付ける
 $('wake').onchange = e => { store.set('kt-wake', e.target.checked ? '1' : '0'); setWake(e.target.checked); };
 const wantWake = () => 'wakeLock' in navigator && $('wake').checked && document.visibilityState === 'visible' && !wl;
@@ -3198,7 +3263,7 @@ if (OV && /^[A-Z0-9]{4}$/.test(qroom)){
   lastDie = S.game.dice ? S.game.dice.n : null;   // 再読み込みで前のサイコロを再生しない
   if (followOn() && S.game.first) bigP = S.game.active;
   if (!store.get('kt-seen')){ firstVisit = true; $('firstlead').hidden = false; $('settings').hidden = false; $('setbtn').setAttribute('aria-expanded','true'); store.set('kt-seen','1'); }
-  render();
+  render(); if (!firstVisit) pm0Tip();
   let last = null; try { last = JSON.parse(store.get('kt-last')); } catch(e){}
   if (mode === 'online' && last && last.code && Date.now() - (last.at || 0) < 12*3600*1000){
     toast(`前回の対戦 ${last.code} に再接続しています`);
