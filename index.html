@@ -982,6 +982,89 @@ body.ovmode>*:not(#ov){display:none!important}
 .solo #netpill{display:none}
 @media (max-width:392px){.solo .brand h1{font-size:15px}}
 @media (max-width:360px){.solo .brand h1{display:none}}
+/* ===== 2026-12-23 点検の修正：＋−の大きさ・重なり・枠、横向きの2人表示、勝利画面 ===== */
+:root{--btn-line:#756e94;--btn-bg:#262040}   /* 押せる所の枠：背景との差を3倍以上に */
+/* ＋−は1つずつの独立したボタンに。見た目の外側2pxまで押せる（行の高さいっぱい） */
+.compact .crow .tstep{border:0;border-radius:0;overflow:visible;background:none}
+.compact .crow .tstep button,.compact .crow .tstep button+button{border:2px solid transparent;border-radius:12px;background:var(--btn-bg) padding-box;box-shadow:inset 0 0 0 1px var(--btn-line);display:grid;place-items:center;line-height:1}
+.compact .crow .tstep button:active,.compact .crow .tstep button.press{background:#433b63 padding-box}
+.step{border-color:var(--btn-line)} .step button+button{border-left-color:var(--btn-line)}
+.iconbtn,.btn:not(.primary):not(.danger):not(.slip){border-color:var(--btn-line)}
+.compact #endturn:not(.primary){border-color:var(--btn-line)} .solo.compact #endturn.opp{border-color:var(--gold)}
+/* 上の「設定」など：見た目は36px、押せる高さは44px */
+.compact .top .iconbtn{height:36px;position:relative} .compact .top .iconbtn::after{content:'';position:absolute;inset:-5px -3px}
+/* 縦の簡潔表示：中身のない行をなくし、操作の列の上下のすき間をそろえる */
+@media (max-width:999px) and (orientation:portrait){
+  .compact #more{display:none}
+  .view-equal.compact .board{grid-template-areas:"top" "ctrl" "bottom";grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+  .view-focus.compact .board{grid-template-areas:"ctrl" "bottom";grid-template-rows:auto minmax(0,1fr)}
+  .ol.view-focus.compact .board{grid-template-areas:"mini" "ctrl" "bottom";grid-template-rows:auto auto minmax(0,1fr)}
+}
+@media (max-width:999px) and (max-height:599px){ .view-focus.compact #panel-bottom .limtog{min-height:36px} }
+/* タブレット縦の2人表示 */
+@media (min-width:600px) and (max-width:999px) and (min-height:541px){
+  .view-equal.compact .limtog{min-height:42px;font-size:15px;padding:3px 14px 3px 6px} .view-equal.compact .limtog .ic{width:30px;height:30px}
+  .view-equal.compact .crow .tstep,.nz-mini .view-equal.compact .crow[data-tk="noise"] .tstep{width:112px;height:100%;min-height:46px;max-height:60px}
+}
+@media (min-width:1000px) and (max-width:1300px) and (min-height:600px){ .view-equal.compact .phead .pname{font-size:17px} .view-equal.compact .phead{gap:6px} .view-equal.compact .limtog{padding-inline:4px 10px} }
+/* 1人の画面（縦）：＋−を行の高さいっぱいに */
+@media (max-width:999px) and (min-height:600px){
+  .view-focus.compact #panel-bottom .tstep{height:calc(100% + 12px);margin-block:-6px}
+  .nz-mini .view-focus.compact #panel-bottom .crow[data-tk="noise"] .tstep{height:76px;min-height:0}
+  .view-focus.compact #panel-bottom .tstep button+button{border-bottom:2px solid transparent}
+}
+@media (max-width:999px) and (min-height:600px) and (max-height:680px){ .nz-mini .view-focus.compact #panel-bottom .crow[data-tk="noise"] .tstep{height:70px} }
+/* 2人の画面（縦のスマホ）：行のすき間をなくして＋−を行の高さいっぱいに。1台のときは上の帯を出さず、設定は中央の列へ */
+@media (max-width:599px) and (orientation:portrait){
+  .m-off.view-equal.compact .top{display:none}
+  .m-off.view-equal.compact .settings{top:calc(env(safe-area-inset-top,0px) + 8px);max-height:calc(100dvh - 32px)}
+  .m-off.view-equal.compact #ctrl{grid-template-areas:"die end undo set"!important;grid-template-columns:auto minmax(0,1fr) auto auto!important}
+  .m-off.view-equal.compact #setbtn2{display:block;padding:6px 10px;font-size:13px}
+  .view-equal.compact .player{gap:2px;padding:6px 8px 4px 10px}
+  .view-equal.compact .crows,.nz-mini .view-equal.compact .crows{gap:0;grid-template-rows:minmax(0,1.42fr) minmax(0,.86fr) repeat(3,minmax(0,1fr))}
+  .view-equal.compact .crow,.nz-mini .view-equal.compact .crow[data-tk="noise"]{padding-block:0}
+  .view-equal.compact .crow[data-tk="vol"]{grid-row:auto}
+  .view-equal.compact .crow .tstep,.nz-mini .view-equal.compact .crow[data-tk="noise"] .tstep{width:92px;height:100%;min-height:0;max-height:none}
+  .view-equal.compact .crow:not([data-tk="vol"]) .cpips{container-type:size}
+  .view-equal.compact .crow:not([data-tk="vol"]):not([data-tk="noise"]) .cp{flex:0 0 auto;width:min(calc((100cqw - 12px) / 5),calc(100cqh - 4px),36px);max-width:none;max-height:none}
+  .view-equal.compact .limtog{min-height:38px;font-size:13px;padding:2px 11px 2px 5px} .view-equal.compact .limtog .ic{width:28px;height:28px}
+}
+@media (max-width:380px) and (orientation:portrait){
+  .view-equal.compact .crow .tstep,.nz-mini .view-equal.compact .crow[data-tk="noise"] .tstep{width:84px}
+  .view-equal.compact .limtog{font-size:12px;padding:2px 8px 2px 4px} .view-equal.compact .limtog .ic{width:24px;height:24px}
+}
+@media (max-width:599px) and (max-height:620px) and (orientation:portrait){ .view-equal.compact .limtog{min-height:32px} }
+/* 横向きのスマホの2人表示：上下ではなく左右に並べ、操作は真ん中の縦の列に（対面のときは左が相手で逆向き） */
+@media (orientation:landscape) and (max-height:540px) and (max-width:999px){
+  .view-equal.compact .board{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"top ctrl bottom";gap:8px}
+  .view-equal.compact #more{display:none}
+  .view-equal.compact #ctrl{grid-template-areas:"die" "end" "undo" "set"!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:stretch;align-items:stretch;gap:8px}
+  .view-equal.compact #ctrl .btn{padding:4px 2px;font-size:14px;white-space:nowrap} .view-equal.compact #compactbtn2{display:none}
+  .view-equal.compact .die{justify-self:center;--dw:58px}
+  .view-equal.compact .player{padding:6px 8px 4px 10px;gap:2px}
+  .view-equal.compact .crows,.nz-mini .view-equal.compact .crows{max-width:none;gap:0;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.42fr) minmax(0,.86fr) repeat(3,minmax(0,1fr))}
+  .view-equal.compact .crow,.view-equal.compact .crow[data-tk="vol"]{grid-row:auto;grid-template-columns:26px minmax(0,1fr) 1.7em 84px;gap:5px;padding-block:0}
+  .view-equal.compact .cic .ic{width:24px;height:24px}
+  .view-equal.compact .crow .tstep{width:84px;height:100%;min-height:0;max-height:none}
+  .view-equal.compact .crow:not([data-tk="noise"]) .cp{width:min(calc((100cqw - 16px) / 5),calc(100cqh - 4px),40px)}
+  .view-equal.compact .crow[data-tk="vol"] .cp{width:min(calc((100cqw - 16px) / 5),calc((100cqh - 6px) / 2),40px);font-size:12px}
+  .nz-mini .view-equal.compact .crow[data-tk="noise"]{grid-template-columns:auto auto minmax(0,1fr) 84px}
+  .nz-mini .view-equal.compact .crow[data-tk="noise"] .cnum{grid-column:2;font-size:17px} .nz-mini .view-equal.compact .crow[data-tk="noise"] .cic-t{font-size:10.5px;padding:1px 3px}
+  .nz-mini .view-equal.compact .crow[data-tk="noise"] .cic-t br{display:none} .nz-mini .view-equal.compact .crow[data-tk="noise"] .cic-t::after{display:inline;content:' ▾'}
+  .view-equal.compact .limtog{min-height:34px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:700px){
+  .view-equal.compact .board{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:6px} .view-equal.compact #ctrl .btn{font-size:13px}
+  .view-equal.compact .crow,.view-equal.compact .crow[data-tk="vol"],.nz-mini .view-equal.compact .crow[data-tk="noise"]{column-gap:3px}
+  .view-equal.compact .crow,.view-equal.compact .crow[data-tk="vol"]{grid-template-columns:22px minmax(0,1fr) 1.5em 72px} .nz-mini .view-equal.compact .crow[data-tk="noise"]{grid-template-columns:auto auto minmax(0,1fr) 72px}
+  .view-equal.compact .crow .tstep{width:72px} .view-equal.compact .cic .ic{width:22px;height:22px}
+  .view-equal.compact .phead .chip.role{display:none}
+}
+@media (orientation:landscape) and (max-height:540px){ .compact .settings{max-height:calc(100dvh - 16px)} }
+/* 勝利画面：次へ進むボタンを一番目立たせる */
+.winbtns{display:grid;gap:10px;justify-items:center} .winbtns .winnext{min-height:52px;min-width:220px;padding:8px 24px;border-radius:14px;font-size:17px;font-weight:700}
+.winbtns .winnext.armed{background:#7a2233;border-color:#c9556a;color:#fff} .winbtns .row{justify-content:center;gap:10px} .winbtns .row .btn{min-height:44px}
+@media (max-height:540px){ .winbtns{gap:8px} .winbtns .winnext{min-height:46px;min-width:180px} .winbtns .row .btn{min-height:40px} }
 </style>
 </head>
 <body>
@@ -1098,6 +1181,7 @@ body.ovmode>*:not(#ov){display:none!important}
         <label class="check"><input type="checkbox" id="follow" checked> <span>手番の人に自動で切り替え<small class="note" id="follownote" hidden>「自分だけ」のとき</small></span></label>
       </div>
       <div class="optlist">
+        <label class="check"><input type="checkbox" id="detailon"> <span>詳しい表示<small class="note">ヒントとログが見られます</small></span></label>
         <label class="check" id="wakewrap"><input type="checkbox" id="wake"> 画面を消さない</label>
         <label class="check"><input type="checkbox" id="nzmini" checked> <span>VOLノイズを小さく表示<small class="note">「VOLノイズ」の文字を押しても開閉できます</small></span></label>
         <label class="check"><input type="checkbox" id="nopm"> <span>＋−を隠して丸を大きく<small class="note">自分だけの画面用。最後の丸を押すと1つ減ります</small></span></label>
@@ -1143,7 +1227,7 @@ body.ovmode>*:not(#ov){display:none!important}
         <dt>ホーム画面に追加</dt>
         <dd>iPhone（Safari）は共有ボタン、Android（Chrome）はメニューから。一度開けば、電波がなくても起動できます。</dd>
         <dt>表示</dt>
-        <dd>上の「詳細」でヒントとログが見られます。「簡潔」で戻ります。</dd>
+        <dd>設定の「詳しい表示」で、ヒントとログが見られます。</dd>
       </dl>
     </details>
         <details class="netlogbox" id="netlogbox"><summary>接続の記録（切れたとき用）</summary><pre id="netlog" class="netlog"></pre><button class="btn" id="copynetlog">記録をコピー</button></details>
@@ -1924,7 +2008,7 @@ function buildPanel(el){
         ${k === 'vol' ? '' : `<span class="tstep tcap"><button data-cap="${k}" data-d="-1" aria-label="${g}の上限 -1">−</button><button data-cap="${k}" data-d="1" aria-label="${g}の上限 +1">＋</button></span>`}
       </div>`).join('')}
     </div>
-    <div class="win" data-f="win" hidden><div><h2 data-f="winhead">勝利</h2><p data-f="wintext">VOL 10 点獲得</p><div class="row" style="justify-content:center"><button class="btn" data-winclose="1">閉じる</button><button class="btn" data-winundo="1">VOLを1戻す</button><button class="btn danger" data-winreset="1" data-label="もう一戦" data-armed="もう一度押す">もう一戦</button></div></div></div>`;
+    <div class="win" data-f="win" hidden><div><h2 data-f="winhead">勝利</h2><p data-f="wintext">VOL 10 点獲得</p><div class="winbtns"><button class="btn primary winnext" data-winreset="1" data-label="もう一戦" data-armed="もう一度押す">もう一戦</button><div class="row"><button class="btn" data-winundo="1">VOLを1戻す</button><button class="btn" data-winclose="1">閉じる</button></div></div></div></div>`;
 }
 function roleLabel(p){ const g = S.game; return g.first ? (g.first === p ? '先攻' : '後攻') : p.toUpperCase(); }
 function updatePanel(el, p){
@@ -2453,6 +2537,7 @@ function render(){
   document.body.classList.toggle('compact-body', compact);
   document.body.classList.toggle('nz-mini', noiseMini); document.body.classList.toggle('nopm', noPM); $('nopm').checked = noPM; $('nzmini').checked = noiseMini;
   document.body.classList.toggle('keys', keysOn && finePtr.matches); $('keysbox').hidden = !finePtr.matches; $('keyson').checked = keysOn;
+  $('detailon').checked = !compact;
   $('compactbtn').textContent = compact ? '詳細' : '簡潔'; $('compactbtn').title = compact ? 'ヒントやログも見られる詳細表示に切り替え' : 'スクロールなしの簡潔表示に切り替え';
   document.querySelectorAll('.sec').forEach(s => {
     const c = collapsed.has(s.dataset.sec) || (s.dataset.sec === 'noise' && noiseMini); s.classList.toggle('closed', c);
@@ -3065,6 +3150,7 @@ async function setWake(on, quiet){
 if (!('wakeLock' in navigator)) $('wakewrap').hidden = true;
 $('wake').checked = store.get('kt-wake') !== '0';
 $('keyson').onchange = e => { keysOn = e.target.checked; store.set('kt-keys', keysOn ? '1' : '0'); render(); };
+$('detailon').onchange = e => { compact = !e.target.checked; store.set('kt-compact', compact ? '1' : ''); render(); };
 $('nzmini').onchange = e => setNoiseMini(e.target.checked);
 $('nopm').onchange = e => { noPM = e.target.checked; store.set('kt-nopm', noPM ? '1' : '0'); render(); };
 try { localStorage.removeItem('kt-swipe'); } catch(e){}   // 廃止した「スワイプで投げる」設定の保存値を片付ける
