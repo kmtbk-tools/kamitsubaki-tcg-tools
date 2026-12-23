@@ -15,7 +15,7 @@
 <title>神椿TCG tokenカウンター（非公式）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 /* Layout: プレイシートを模した盤面。「自分だけ」= 自分のパネルだけ表示 / 「2人並べる」= 2人分のフルパネル（対面回転可） */
 :root{
@@ -27,7 +27,8 @@
   --ok:#6fcf97; --warn:#f2a65a; --bad:#e2667a;
   --f-disp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
   --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
-  --f-num:"Cormorant Garamond","Times New Roman",serif;
+  --f-num:var(--f-disp);   /* 数字も名前と同じ太い明朝に（書体は2種類だけ） */
+  --vol:#fcd233; --vol-off:#8a7a3e;   /* VOL：トークンと同じ黄色 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -44,8 +45,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 /* top bar */
 .top{display:flex;align-items:center;gap:8px;justify-content:space-between;position:relative;z-index:9}   /* 先攻・後攻のポップアップ中でも設定・簡潔ボタンを押せるように */
 .brand{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1 1 auto;overflow:hidden}
-.brand h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(17px,4.6vw,22px);margin:0;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.brand small{color:var(--muted);font-size:10px;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+.brand h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(17px,4.6vw,22px);margin:0;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand small{color:var(--muted);font-size:10px;letter-spacing:.02em;white-space:nowrap}
 .brand{align-items:center}
 .unof{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 5px;letter-spacing:.05em;line-height:1.4}
 .topr{display:flex;gap:6px;align-items:center;flex:0 0 auto}
@@ -59,7 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 /* settings */
 .settings{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:12px}
 .srow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.slabel{font-size:11px;color:var(--muted);letter-spacing:.15em;min-width:5.5em}
+.slabel{font-size:11px;color:var(--muted);letter-spacing:.02em;min-width:5.5em}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:999px;color:var(--muted);font-size:13px;min-height:32px}
 .seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink);font-weight:700}
@@ -99,7 +100,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .mini .stats{display:flex;gap:10px;align-items:baseline;flex:1 1 auto;flex-wrap:wrap}
 .mini .st{font-family:var(--f-num);font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .mini .st small{font-family:var(--f-body);font-size:10px;color:var(--muted);font-weight:500;margin-right:2px}
-.mini .st.vol{color:var(--gold)}
+.mini .st.vol{color:var(--vol)}
 .mini .st.a{color:var(--alpha)} .mini .st.b{color:var(--beta)} .mini .st.o{color:var(--omega-t)}
 .mini .volbar{flex:1 1 100%;height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;order:9}
 .mini .volbar i{display:block;height:100%;background:var(--gold);transition:width .2s}
@@ -113,12 +114,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .chip.me{border-color:var(--gold);color:var(--gold)}
 .chip.turn{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700}
 .chip.role{color:var(--fg)}
-.sec-label{font-size:11px;color:var(--muted);letter-spacing:.15em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec-label{font-size:11px;color:var(--muted);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sec-label .num{font-family:var(--f-num);font-size:32px;line-height:1;color:var(--fg);letter-spacing:0;font-variant-numeric:tabular-nums}
 .sec-label .num small{font-size:15px;color:var(--dim)}
 .voltrack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:6px}
-.vp{aspect-ratio:1;width:100%;max-width:100%;border-radius:50%;border:1.5px solid var(--gold-soft);background:transparent;padding:0;display:grid;place-items:center;font-family:var(--f-num);font-size:12px;color:var(--dim);transition:background .15s,border-color .15s}
-.vp.on{background:radial-gradient(circle at 35% 30%,#f7e3a8,var(--gold) 55%,#8a6a2a);border-color:var(--gold);color:#3a2a0a;font-weight:700}
+.vp{aspect-ratio:1;width:100%;max-width:100%;border-radius:50%;border:1.5px solid var(--vol-off);background:transparent;padding:0;display:grid;place-items:center;font-family:var(--f-num);font-size:12px;color:var(--dim);transition:background .15s,border-color .15s}
+.vp.on{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--vol);border-color:var(--vol);color:transparent}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .step{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto}
 .step button{border:0;background:var(--bg2);width:44px;height:44px;font-size:19px;font-weight:700}
@@ -134,18 +135,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .mname{font-family:var(--f-num);font-weight:700;font-size:26px;line-height:1;text-align:center}
 .tokens{display:flex;gap:5px;min-width:0}
 .tk{width:28px;height:28px;flex:0 1 28px;min-width:16px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--c);opacity:.65;background:transparent;padding:0}
-.tk.on{opacity:1;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 60%);box-shadow:0 0 10px -2px var(--c)}
+.tk.on{opacity:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--c);box-shadow:0 0 10px -2px var(--c)}
 .mcount{font-family:var(--f-num);font-size:28px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
 .mcount.full{color:var(--warn)}
-.c-a{--c:var(--alpha)} .c-b{--c:var(--beta)} .c-o{--c:var(--omega)}
+.c-vol{--c:var(--vol)} .c-noise{--c:var(--noise)} .c-a{--c:var(--alpha)} .c-b{--c:var(--beta)} .c-o{--c:var(--omega)}
 .c-a .mname{color:var(--alpha)} .c-b .mname{color:var(--beta)} .c-o .mname{color:var(--omega-t)}
 .win{position:absolute;inset:0;border-radius:14px;background:rgba(15,13,26,.88);display:grid;place-items:center;text-align:center;z-index:2;padding:16px}
-.win h2{font-family:var(--f-disp);font-size:clamp(20px,7cqw,30px);margin:0;color:var(--gold);letter-spacing:.06em;overflow-wrap:anywhere;text-align:center}
+.win h2{font-family:var(--f-disp);font-size:clamp(20px,7cqw,30px);margin:0;color:var(--gold);letter-spacing:.02em;overflow-wrap:anywhere;text-align:center}
 .win p{margin:6px 0 12px;color:var(--muted)}
 
 /* control + more */
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.card h3{margin:0;font-size:11px;color:var(--muted);letter-spacing:.2em;font-weight:500}
+.card h3{margin:0;font-size:11px;color:var(--muted);letter-spacing:.02em;font-weight:500}
 .turnline{font-family:var(--f-disp);font-weight:800;font-size:18px;line-height:1.3}
 .turnline small{font-family:var(--f-body);font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
 .phases{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -172,14 +173,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .howto dl{margin:4px 0 10px;font-size:13px;line-height:1.6}
 .howto dt{font-weight:700;color:var(--gold);margin-top:8px}
 .howto dd{margin:2px 0 0;color:var(--muted)}
-details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.1em;min-height:28px;display:flex;align-items:center}
+details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.02em;min-height:28px;display:flex;align-items:center}
 .mull{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;font-size:13px}
 .more{display:flex;flex-direction:column;gap:10px;min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b2342;border:1px solid var(--warn);color:var(--fg);padding:9px 14px;border-radius:10px;font-size:13px;z-index:10;width:max-content;max-width:calc(100% - 32px)}
 .foot{font-size:12px;color:var(--muted);text-align:center}
 .foot a{color:var(--muted)}
 /* collapsible sections */
-.sec-head{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;padding:0;text-align:left;color:var(--muted);font-size:12px;letter-spacing:.12em;min-height:32px}
+.sec-head{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;padding:0;text-align:left;color:var(--muted);font-size:12px;letter-spacing:.02em;min-height:32px}
 .sec-head .lbl{flex:1 1 auto;min-width:0}
 .sec-head .sum{font-family:var(--f-num);font-size:32px;line-height:1;color:var(--fg);letter-spacing:0;font-variant-numeric:tabular-nums;font-weight:700}
 .sec-head .sum small{font-size:15px;color:var(--dim)}
@@ -191,7 +192,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .sum-closed .a{color:var(--alpha)} .sum-closed .b{color:var(--beta)} .sum-closed .o{color:var(--omega-t)}
 .card.sec{gap:0} .card.sec>.sec-body{margin-top:8px;display:flex;flex-direction:column;gap:10px}
 .card.sec.closed>.sec-body{display:none}
-.card .sec-head{letter-spacing:.2em}
+.card .sec-head{letter-spacing:.02em}
 #hintsec .sec-head{min-height:26px}
 .iconbtn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
 @media (prefers-reduced-motion:reduce){.sec-head .chev{transition:none}}
@@ -275,11 +276,11 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .cic-t{display:block;font-family:var(--f-body);font-size:9.5px;line-height:1.1;font-weight:700;color:var(--fg);text-align:center;letter-spacing:-.03em;white-space:nowrap;border:1px solid var(--noise);border-radius:4px;padding:2px 1px;background:#2c2942}
 .cpips{display:flex;gap:3px;align-items:center;min-width:0;height:100%}
 .cp{flex:1 1 0;min-width:0;max-width:32px;max-height:100%;aspect-ratio:1;padding:0;border-radius:50%;background:transparent;display:grid;place-items:center;font-family:var(--f-num);font-size:10px;color:var(--dim);line-height:1}
-.cp-vol{border:1.5px solid var(--gold-soft)}
-.cp-vol.on{background:radial-gradient(circle at 35% 30%,#f7e3a8,var(--gold) 55%,#8a6a2a);border-color:var(--gold);color:#3a2a0a;font-weight:700}
+.cp-vol{border:1.5px solid var(--vol-off)}
+.cp-vol.on{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--vol);border-color:var(--vol);color:transparent}
 .cp-tk{border:1.5px solid var(--c);opacity:.65}
 .c-o .cp-tk:not(.on),.c-o .tk:not(.on){border-color:var(--omega-t)}
-.cp-tk.on{opacity:1;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 60%);box-shadow:0 0 8px -2px var(--c)}
+.cp-tk.on{opacity:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--c);box-shadow:0 0 8px -2px var(--c)}
 .cp-noise{aspect-ratio:3/4;border-radius:3px;border:1px solid #5d5679;flex:0 0 auto;height:calc(100% - 4px);max-height:32px;width:auto;max-width:none}
 .cp-noise.on{background:repeating-linear-gradient(135deg,#3b3752 0 4px,#2c2942 4px 8px);border-color:var(--noise)}
 .cp.sealed{opacity:.3;border-style:dashed;pointer-events:none}
@@ -400,7 +401,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 /* 設定パネル */
 .sgroup{display:flex;flex-direction:column;gap:10px}
 .sgroup+.sgroup{border-top:1px solid var(--line-soft);padding-top:14px}
-.sh{margin:0;font-size:12px;letter-spacing:.2em;color:var(--muted);font-weight:500}
+.sh{margin:0;font-size:12px;letter-spacing:.02em;color:var(--muted);font-weight:500}
 .modecards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modecard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;color:var(--muted)}
 .modecard:hover{border-color:var(--gold-soft)}
@@ -481,7 +482,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
   .view-focus.compact #panel-bottom .cic .ic{width:40px;height:40px}
   .view-focus.compact #panel-bottom .cic-t{font-size:12px;padding:4px 2px}
   .view-focus.compact #panel-bottom .cnum{grid-area:num;text-align:center;font-size:32px;align-self:center;padding-top:2px}
-  .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum{color:var(--gold);font-size:40px}
+  .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum{font-size:38px}
   .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cic .ic{width:48px;height:48px}
   .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cpips{align-content:center}
   .view-focus.compact #panel-bottom .limtog{min-height:38px;font-size:15px;padding:3px 12px 3px 4px;gap:6px;flex:0 0 auto}
@@ -580,7 +581,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .dres-flip{bottom:calc(100% - var(--by,50%) + var(--ds) * .9);transform:translate(-50%,-8px) rotate(180deg)}
 .dstage.landed .dres{opacity:1;transform:translate(-50%,0)}
 .dstage.landed .dres-flip{transform:translate(-50%,0) rotate(180deg)}
-.dhint{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--muted);font-size:12px;letter-spacing:.1em;opacity:0;transition:opacity .3s .3s}
+.dhint{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--muted);font-size:12px;letter-spacing:.02em;opacity:0;transition:opacity .3s .3s}
 .dstage.landed .dhint{opacity:1}
 
 /* 簡潔表示：名前は対戦中に編集しない */
@@ -648,7 +649,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .dcount button[aria-pressed="true"]{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
 .dstage.pick-fp .dcount{display:none}
 .dres.multi{flex-wrap:wrap;justify-content:center;white-space:normal;max-width:calc(100vw - 24px);border-radius:18px;row-gap:4px}
-.dres.multi b{letter-spacing:.08em}
+.dres.multi b{letter-spacing:.02em}
 .dres .fpv b{font-size:26px;margin-left:4px}
 /* 先攻決めの結果：各自の側に名前・出目・勝ち負け */
 .dstage.fpres .dres{display:none}
@@ -710,12 +711,12 @@ body.ovmode>*:not(#ov){display:none!important}
 .ovg .ic{width:calc(4.6*var(--u));height:calc(4.6*var(--u));flex:0 0 auto}
 .ovp{display:flex;gap:calc(.55*var(--u))}
 .ovp i{display:block;width:calc(3.1*var(--u));height:calc(3.1*var(--u));border-radius:50%;border:calc(.25*var(--u)) solid var(--c);opacity:.5;box-sizing:border-box}
-.ovp i.on{opacity:1;background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 60%);box-shadow:0 0 calc(1*var(--u)) -calc(.2*var(--u)) var(--c)}
+.ovp i.on{opacity:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--c);box-shadow:0 0 calc(1*var(--u)) -calc(.2*var(--u)) var(--c)}
 .ovp i.sealed{opacity:.25;border-style:dashed}
-.ovg.v{--c:var(--gold)} .ovg.v .ovp{display:grid;grid-template-columns:repeat(5,auto);gap:calc(.5*var(--u))} .ovg.v .ovp i{width:calc(3.3*var(--u));height:calc(3.3*var(--u))}
-.ovg.v .ovp i.on{background:radial-gradient(circle at 35% 30%,#f7e3a8,var(--gold) 55%,#8a6a2a)}
+.ovg.v{--c:var(--vol)} .ovg.v .ovp{display:grid;grid-template-columns:repeat(5,auto);gap:calc(.5*var(--u))} .ovg.v .ovp i{width:calc(3.3*var(--u));height:calc(3.3*var(--u))}
+
 .ovn{font-size:calc(4.4*var(--u));font-weight:800;line-height:1;color:#fff;min-width:1em;text-align:center;text-shadow:0 calc(.2*var(--u)) calc(.6*var(--u)) rgba(0,0,0,.6)}
-.ovg.v .ovn{color:var(--gold);min-width:1.9em}
+.ovg.v .ovn{color:var(--vol);min-width:1.9em}
 .ovn small{font-size:.5em;color:var(--muted);font-weight:600}
 .ovg.a .ovn{color:var(--alpha)} .ovg.b .ovn{color:var(--beta)} .ovg.o .ovn{color:var(--omega-t)}
 @keyframes ovpop{0%{transform:scale(1.35);text-shadow:0 0 calc(1.6*var(--u)) var(--gold)}100%{transform:none}}
@@ -734,7 +735,7 @@ body.ovmode>*:not(#ov){display:none!important}
 .ovbar.grid{display:grid;grid-template-columns:auto auto;gap:calc(1.4*var(--u)) calc(3*var(--u))}
 .winall{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(8,6,16,.72);text-align:center}
 .winall>div{background:var(--bg2);border:1px solid var(--gold);border-radius:16px;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.winall h2{font-family:var(--f-disp);color:var(--gold);font-size:30px;letter-spacing:.08em;margin:0 0 6px}
+.winall h2{font-family:var(--f-disp);color:var(--gold);font-size:30px;letter-spacing:.02em;margin:0 0 6px}
 .winall p{margin:0 0 14px;color:var(--muted)}
 .ol.view-focus .mini{cursor:default}
 .nz-mini .ol.view-focus .mini .st.nz{display:none}
@@ -756,7 +757,7 @@ body.ovmode>*:not(#ov){display:none!important}
 }
 .watchbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:6px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
 .watchbar[hidden]{display:none}
-.watchbar .wb-t{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.watchbar .wb-t{font-size:12px;color:var(--muted);letter-spacing:.02em}
 .watchbar .btn{min-height:36px;padding:4px 12px;font-size:13px}
 .ovpicks{display:flex;flex-direction:column;gap:8px}
 .ovpick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -780,9 +781,10 @@ body.ovmode>*:not(#ov){display:none!important}
 @media (max-width:999px) and (min-height:600px){
   .nopm .view-focus.compact #panel-bottom .crow:not([data-tk="noise"]) .tstep{display:none}
   .nopm .view-focus.compact #panel-bottom .crow:not([data-tk="noise"]){grid-template-columns:44px minmax(0,1fr)!important;grid-template-areas:". pips" "ic pips" "num pips" ". pips"!important}
-  /* 各行をうっすらしたカードにして、行の高さと余白を均等に見せる */
-  .view-focus.compact #panel-bottom .crow{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:6px 8px!important;box-sizing:border-box}
-  .view-focus.compact #panel-bottom .crows{gap:8px!important}
+  /* 行は箱で囲まず、細い区切り線1本で分ける */
+  .view-focus.compact #panel-bottom .crow{border-radius:0;padding:7px 2px!important;box-sizing:border-box}
+  .view-focus.compact #panel-bottom .crow+.crow{border-top:1px solid var(--line-soft)}
+  .view-focus.compact #panel-bottom .crows{gap:0!important}
   .nz-mini .view-focus.compact #panel-bottom .crows{grid-template-rows:minmax(0,1.55fr) auto repeat(3,minmax(0,1fr))}   /* VOLの行だけ余白が大きくならないように */
   /* VOLノイズを開いているとき：項目名と数字を小さめにして、行の枠からはみ出さないように */
   body:not(.nz-mini) .view-focus.compact #panel-bottom .crow[data-tk="noise"] .cic-t{font-size:10.5px;padding:2px 1px;line-height:1.15}
@@ -802,6 +804,116 @@ body.ovmode>*:not(#ov){display:none!important}
 .mrow2 .mlabel{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow2 .mlabel small{color:var(--muted);margin-left:4px}
 .ovbox{border-top:1px solid var(--line-soft);padding-top:10px;margin-top:4px}
+
+/* ===== 2026-12-23 操作感と見た目の見直し ===== */
+/* 数字は太い明朝で、離れても読めるように */
+.cnum,.mcount,.sec-head .sum,.mini .st,.capv b,.ovn,.dfp b{font-weight:800}
+.cnum small,.sec-head .sum small,.mcount small{font-weight:800;margin-left:1px}
+.crow[data-tk="vol"] .cnum,.sec[data-sec="vol"] .sec-head .sum{color:var(--vol)}
+.cp-vol,.vp{font-weight:800}
+.sh{font-size:13px;font-weight:700;color:var(--fg)}
+.slabel{font-size:12px}
+.card h3{font-size:12px;font-weight:700}
+.brand small{font-size:11px}
+.watchbar .wb-t{letter-spacing:.02em}
+/* VOLの「/10」は数字の下の段に（10/10 でも丸や＋−に重ならないように） */
+.crow[data-tk="vol"] .cnum{line-height:.95;letter-spacing:-.05em} .crow[data-tk="vol"] .cnum small{letter-spacing:0;display:block;font-size:.5em;line-height:1.1;margin:0}
+@media (max-width:999px) and (min-height:600px){ .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum{line-height:.95} .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum small{display:block;font-size:13px;line-height:1.1;margin:0} }
+@media (min-width:600px) and (max-width:999px) and (min-height:700px){ .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum{font-size:56px} .view-focus.compact #panel-bottom .crow[data-tk="vol"] .cnum small{font-size:18px} }
+/* 枠を減らす：進行ボタンのまわりの箱と、VOLノイズの文字の箱をなくす */
+.compact #ctrl{background:none;border:0;padding:0}
+.crow[data-tk="noise"] .cic-t{border-color:transparent;background:none;color:var(--muted)}
+.compact .player{border-radius:16px;padding:8px 10px}
+/* 押した手応え */
+.cp,.tk,.vp,.np,.tstep button,.step button,.btn,.die,.limtog{transition:transform .08s}
+.cp.press,.tk.press,.vp.press,.np.press{transform:scale(.86)}
+.tstep button.press,.step button.press{background:var(--line);transform:scale(.93)}
+.btn.press,.die.press,.limtog.press{transform:scale(.96)}
+@keyframes kpop{0%{transform:scale(.5)}55%{transform:scale(1.2)}100%{transform:none}}
+@keyframes kfade{0%{transform:scale(1.14);box-shadow:0 0 0 3px var(--c,var(--vol))}100%{transform:none;box-shadow:0 0 0 0 transparent}}
+@keyframes kbump{0%{transform:scale(1.32)}100%{transform:none}}
+.pop{animation:kpop .26s ease-out both;animation-delay:calc(var(--i,0) * 28ms)}
+.fade{animation:kfade .3s ease-out;animation-delay:calc(var(--i,0) * 28ms)}
+.bump{animation:kbump .28s ease-out;transform-origin:85% 50%}
+.flash.bump{animation:kflash 1.6s ease-out,kbump .28s ease-out}
+/* なぞって変える */
+.cpips,.voltrack,.noise,.tokens,.cp,.vp,.np,.tk{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.compact .cpips,.compact .cp{touch-action:none}
+.sliding .press{transform:none}
+.slidebub{position:fixed;z-index:28;pointer-events:none;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:12px;background:#f4f0fb;color:#1d1830;font-family:var(--f-num);font-weight:800;font-size:22px;line-height:1.1;box-shadow:0 0 0 2px var(--c,var(--vol)),0 8px 24px rgba(0,0,0,.5)}
+.slidebub b{font-size:32px} .slidebub i{font-style:normal;font-family:var(--f-body);font-size:16px;color:#6b6284}
+.slidebub.up{transform:rotate(180deg)}
+/* キーボード操作の一覧 */
+.keyhelp table{border-collapse:collapse;font-size:12px;color:var(--muted)}
+.keyhelp th{font-weight:500;padding:2px 5px;text-align:center} .keyhelp td{padding:2px 5px;text-align:center}
+.keyhelp .ic{width:20px;height:20px}
+.keyhelp kbd,.ks kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--bg2);color:var(--fg);font:700 12px/1.5 var(--f-body);text-align:center}
+.keyhelp p{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;font-size:12px;color:var(--muted)}
+#keylegend{display:none}
+@media (prefers-reduced-motion:reduce){.pop,.fade,.bump{animation:none}.flash.bump{animation:kflash 1.6s ease-out}.cp,.tk,.vp,.np,.tstep button,.step button,.btn,.die,.limtog{transition:none}}
+/* PC：画面を広く使い、丸と数字を大きく（スマホの「自分だけ」と同じ並び：数字はアイコンの下、＋−は縦） */
+@media (min-width:1000px) and (min-height:600px){
+  .wrap.compact{max-width:1840px;padding-block:12px}
+  .compact #more{display:none}
+  .view-equal.compact .board{grid-template-columns:minmax(0,1fr) 268px minmax(0,1fr);grid-template-areas:"top ctrl bottom";grid-template-rows:minmax(0,1fr);align-content:stretch;gap:24px}
+  .view-focus.compact .board{grid-template-columns:minmax(0,840px) 268px;grid-template-areas:"bottom ctrl";grid-template-rows:minmax(0,1fr);align-content:stretch;justify-content:center;gap:28px}
+  .ol.view-focus.compact .board{grid-template-areas:"bottom mini" "bottom ctrl";grid-template-rows:minmax(0,auto) minmax(0,1fr)}
+  .ol.view-focus.compact #mini{align-self:start}
+  .ol.view-focus.compact #mini{padding:12px 14px} .ol.view-focus.compact .mini .mname{font-size:17px} .ol.view-focus.compact .mini .st:not(.lim){font-size:26px} .ol.view-focus.compact .mini .st:not(.lim) .ic{width:22px;height:22px}
+  .compact .player{align-self:center;width:100%;height:100%;max-width:860px;max-height:min(100%,calc(420px + 20vw));padding:16px 20px;gap:8px;overflow:hidden}
+  .view-equal.compact #panel-top{justify-self:end} .view-equal.compact #panel-bottom{justify-self:start}
+  .compact .phead .pname{font-size:22px}
+  .compact .phead .chip{font-size:12px;padding:3px 10px}
+  .compact .limtog{min-height:38px;font-size:14px;padding:4px 14px 4px 5px} .compact .limtog .ic{width:28px;height:28px}
+  .compact .crows{flex:1 1 auto;min-height:0;gap:0;grid-template-rows:minmax(0,1.75fr) minmax(0,.8fr) repeat(3,minmax(0,1fr))}
+  .nz-mini .compact .crows{grid-template-rows:minmax(0,1.75fr) auto repeat(3,minmax(0,1fr))}
+  .compact .crow,.view-focus.compact .crow{grid-template-columns:76px minmax(0,1fr) 64px;grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:". pips step" "ic pips step" "num pips step" ". pips step";column-gap:16px;row-gap:0;padding:8px 2px;border-radius:0;justify-content:stretch}
+  .compact .crow+.crow{border-top:1px solid var(--line-soft)}
+  .compact .cic{grid-area:ic;height:auto;align-self:center}
+  .compact .cic .ic{width:42px;height:42px} .compact .crow[data-tk="vol"] .cic .ic{width:52px;height:52px}
+  .compact .cnum{grid-area:num;text-align:center;font-size:38px;padding-top:2px;align-self:center} .compact .crow[data-tk="vol"] .cnum{font-size:50px}
+  .compact .cnum small{font-size:.42em}
+  .compact .crow[data-tk="vol"] .cnum{line-height:.95} .compact .crow[data-tk="vol"] .cnum small{display:block;font-size:17px;line-height:1.1;margin:0}
+  .compact .cpips{grid-area:pips;display:flex;height:100%;container-type:size;gap:10px;justify-content:center;align-items:center}
+  .compact .crow[data-tk="vol"] .cpips{display:grid;grid-template-columns:repeat(5,auto);grid-template-rows:repeat(2,auto);justify-content:center;align-content:center;gap:10px}
+  .compact .cp{flex:0 0 auto;width:min(calc((100cqw - 40px) / 5),100cqh,96px);height:auto;aspect-ratio:1;border-width:2.5px}
+  .compact .crow[data-tk="vol"] .cp{width:min(calc((100cqw - 40px) / 5),calc((100cqh - 10px) / 2),96px);font-size:clamp(14px,5cqw,24px)}
+  .compact .cp-noise{width:min(calc((100cqw - 40px) / 5),75cqh,60px);aspect-ratio:3/4;border-radius:6px;border-width:1.5px}
+  .compact .crow .tstep{grid-area:step;grid-template-columns:1fr;grid-template-rows:1fr 1fr;width:64px;height:100%;max-height:120px;min-height:56px;align-self:center;border-radius:12px}
+  .compact .crow[data-tk="vol"] .tstep{max-height:150px}
+  .compact .tstep button{font-size:28px}
+  .compact .tstep button:first-child{order:2}
+  .compact .tstep button+button{border-left:0;border-bottom:1px solid var(--line)}
+  .compact .cic-t{font-size:12px}
+  .nz-mini .compact .crow[data-tk="noise"]{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto;grid-template-areas:"ic num . step"}
+  .nz-mini .compact .crow[data-tk="noise"] .cic-t{display:inline-block;font-size:14px;padding:5px 8px} .nz-mini .compact .crow[data-tk="noise"] .cic-t br{display:none}
+  .nz-mini .compact .crow[data-tk="noise"] .cic-t::after{display:inline;content:' ▾';font-size:.85em}
+  .nz-mini .compact .crow[data-tk="noise"] .cnum{grid-area:num;font-size:30px;padding-top:0}
+  .nz-mini .compact .crow[data-tk="noise"] .tstep{grid-area:step;grid-template-columns:1fr 1fr;grid-template-rows:1fr;width:112px;height:40px;min-height:40px}
+  .nz-mini .compact .crow[data-tk="noise"] .tstep button{font-size:20px}
+  .nz-mini .compact .crow[data-tk="noise"] .tstep button:first-child{order:0} .nz-mini .compact .crow[data-tk="noise"] .tstep button+button{border-bottom:0;border-left:1px solid var(--line)}
+  .compact #ctrl{align-self:center;grid-template-areas:"turn turn" "end end" "die undo" "keys keys"!important;grid-template-columns:72px minmax(0,1fr)!important;gap:12px}
+  .compact #turnline{display:block!important;grid-area:turn;font-size:22px;text-align:center;white-space:normal}
+  .compact #turnline small{display:block;margin:0 0 2px;font-size:13px}
+  .compact #endturn{min-height:64px;font-size:18px;border-radius:14px}
+  .compact #undo{min-height:60px;font-size:15px;border-radius:14px}
+  .compact .die{width:72px;height:60px;font-size:36px;border-radius:14px}
+  .keys .compact #keylegend{display:block;grid-area:keys;margin-top:8px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .keyhelp table{margin:0 auto} .compact #keylegend p{justify-content:center}
+  .view-focus #keylegend .ks{display:none}
+}
+@media (min-width:1000px) and (max-width:1300px) and (min-height:600px){   /* 幅の狭いPC：真ん中と余白を詰めて、丸の大きさを保つ */
+  .view-equal.compact .board{grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:16px}
+  .compact .player{padding:14px}
+  .compact .crow,.view-focus.compact .crow{grid-template-columns:56px minmax(0,1fr) 52px;column-gap:10px}
+  .compact .cic .ic{width:36px;height:36px} .compact .crow[data-tk="vol"] .cic .ic{width:44px;height:44px}
+  .compact .cnum{font-size:32px} .compact .crow[data-tk="vol"] .cnum{font-size:40px}
+  .compact .crow .tstep{width:52px}
+  .view-equal.compact .cpips,.view-equal.compact .crow[data-tk="vol"] .cpips{gap:6px}
+  .view-equal.compact .cp{width:min(calc((100cqw - 24px) / 5),100cqh,96px)} .view-equal.compact .crow[data-tk="vol"] .cp{width:min(calc((100cqw - 24px) / 5),calc((100cqh - 6px) / 2),96px)}
+  .view-equal.compact .limtog .lt-pre{display:none}
+}
+@media (max-width:384px){ .view-focus.compact .phead .chip.role{display:none} }   /* 幅の狭いスマホでは「先攻」を隠して、LIMITED が右に切れないように */
 </style>
 </head>
 <body>
@@ -917,6 +1029,11 @@ body.ovmode>*:not(#ov){display:none!important}
       </div>
     </div>
 
+      <div class="sgroup" id="keysbox">
+      <h2 class="sh">キーボード操作</h2>
+      <label class="check"><input type="checkbox" id="keyson"> <span>キーボードで操作する<small class="note">このページが手前にあるときだけ効きます。「2人並べる」では Shift を押しながらで左側（1台で対面のときは奥）のプレイヤー。Esc で開いている画面を閉じます。</small></span></label>
+      <div class="keyhelp" id="keyhelp"></div>
+    </div>
     </div>
     <div class="stab" data-tab="more" hidden>
       <div class="sgroup">
@@ -942,7 +1059,7 @@ body.ovmode>*:not(#ov){display:none!important}
       <summary>使い方（はじめての方へ）</summary>
       <dl>
         <dt>1台で遊ぶ</dt>
-        <dd>下の「1台で遊ぶ」を選び、端末をテーブルに置いて向かい合わせで使います。丸をタップするか −／＋ で数値を変え、手番が終わったら「ターン終了」。間違えたら「↶ 戻す」。</dd>
+        <dd>下の「1台で遊ぶ」を選び、端末をテーブルに置いて向かい合わせで使います。丸をタップするか横になぞる、または −／＋ で数値を変え、手番が終わったら「ターン終了」。間違えたら「↶ 戻す」。</dd>
         <dt>オンラインで遊ぶ</dt>
         <dd>「オンラインで遊ぶ」→「対戦を作る」で4文字のコードが出ます。招待リンクかコードを相手に伝えてください（公開の投稿には書かず、DMなどで）。相手はリンクを開くか、コードを入力して参加します。相手が変えた数値は光って知らせます。自分の直前の操作は「↶ 戻す」で取り消せます。</dd>
         <dt>ホーム画面に追加</dt>
@@ -979,6 +1096,7 @@ body.ovmode>*:not(#ov){display:none!important}
         <button class="btn" id="setbtn2">設定</button>
         <button class="btn" id="compactbtn2">詳細</button>
       </div>
+      <div class="keyhelp" id="keylegend" aria-hidden="true"></div>
     </section>
     <section class="player" id="panel-bottom"></section>
     <div class="more" id="more">
@@ -1029,10 +1147,10 @@ const PH = {draw:'ドロー', act:'アクト', end:'エンド'};
 const PFX = 'kmtbk-livecounter-';
 const other = p => p === 'p1' ? 'p2' : 'p1';
 // トークン：レクチャーブックの色に合わせたコイン（外周に濃い縁、内側に細い白リング）
-const coin = (c, edge, g, fs, y, fg = '#241a33') => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${edge}"/><circle cx="12" cy="12" r="10" fill="${c}"/><circle cx="12" cy="12" r="8.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/><text x="12" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${fg}" font-family="Cormorant Garamond,Times New Roman,serif">${g}</text></svg>`;
+const coin = (c, edge, g, fs, y, fg = '#241a33') => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${edge}"/><circle cx="12" cy="12" r="10" fill="${c}"/><circle cx="12" cy="12" r="8.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/><text x="12" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${fg}" font-family="Shippori Mincho B1,Hiragino Mincho ProN,Yu Mincho,serif">${g}</text></svg>`;
 const IC = {
   lim: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l8.8 5.1v10.2L12 22.2l-8.8-5.1V6.9z" fill="#2a2140" stroke="var(--gold)" stroke-width="1.6"/><text x="12" y="14.6" text-anchor="middle" font-size="7.6" font-weight="700" fill="var(--gold)" font-family="Zen Kaku Gothic New,system-ui,sans-serif" letter-spacing=".2">LTD</text></svg>',
-  vol: coin('#fcd233', '#c9a21c', 'VOL', 7.6, 14.6),
+  vol: coin('#fcd233', '#c9a21c', 'VOL', 6.3, 14.2),
   noise: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="#2c2942" stroke="var(--noise)" stroke-width="1.6"/><path d="M8 7l8 8M8 11l7 7M11 6l5 5" stroke="var(--noise)" stroke-width="1.3" stroke-linecap="round"/></svg>',
   a: coin('#e59a9f', '#b86a72', 'α', 13.5, 16.6), b: coin('#93c7dc', '#5f98b0', 'β', 13.5, 16.6), o: coin('#786b97', '#4f456b', 'Ω', 12.5, 16.4, '#fff'),
 };
@@ -1173,8 +1291,40 @@ const hist = []; let histTick = false;
 function snapshot(){
   if (mode !== 'offline' || histTick) return;
   hist.push(JSON.stringify(S)); if (hist.length > 50) hist.shift();
+  saveHist();
   histTick = true; setTimeout(() => { histTick = false; }, 0);
 }
+// 「戻す」の履歴を端末に残す（再読み込みしても戻せるように）。1台：直近20件、オンライン：同じ対戦・同じ席のときだけ読み込む
+function saveHist(){ store.set('kt-hist', hist.slice(-20).join('\n')); }
+function loadHist(){
+  hist.length = 0;
+  for (const l of (store.get('kt-hist') || '').split('\n')){ try { const x = JSON.parse(l); if (x && x.game && x.p1 && x.p2) hist.push(l); } catch(e){} }
+}
+function saveOnHist(){ if (mode === 'online' && roomCode && !OV) store.set('kt-onhist', JSON.stringify({room: roomCode, seat, list: onHist})); }
+function clearOnHist(){ onHist.length = 0; saveOnHist(); }
+function loadOnHist(){
+  if (onHist.length || OV) return;
+  try {
+    const x = JSON.parse(store.get('kt-onhist'));
+    if (x && x.room === roomCode && x.seat === seat && Array.isArray(x.list)) for (const e of x.list.slice(-20)) if (e && (e.k === 'p1' || e.k === 'p2') && e.before && e.after) onHist.push(e);
+  } catch(e){}
+}
+// 戻す前(A)と戻したあと(B)を比べて、何が戻ったかを短い文にする
+function diffItems(A, B, showName){
+  const out = [];
+  for (const p of ['p1','p2']){
+    const a = A[p] || {}, b = B[p] || {}, i0 = out.length;
+    const has = k => k in a || k in b, df = k => has(k) && (a[k] || 0) !== (b[k] || 0);
+    for (const k of ['vol','noise','a','b','o']) if (df(k)) out.push(`${NAME[k]} ${a[k] || 0}→${b[k] || 0}`);
+    if (df('lu')) out.push(`LIMITED ${b.lu ? '使用済み' : '使える'}`);
+    for (const k of ['a','b','o','noise']) if (df(MOD[k])) out.push(`${NAME[k]}の上限 ${Math.max(0, 5 + (a[MOD[k]] || 0))}→${Math.max(0, 5 + (b[MOD[k]] || 0))}`);
+    if (df('mull')) out.push(`引き直し ${a.mull || 0}→${b.mull || 0}回`);
+    if (showName && out.length > i0) out[i0] = (b.name || a.name || pn(p)) + ' ' + out[i0];
+    if (has('name') && a.name !== b.name) out.push(`名前「${b.name}」`);
+  }
+  return out;
+}
+function undoText(items){ return '戻しました：' + (items.length ? items.slice(0, 2).join('、') + (items.length > 2 ? `、ほか${items.length - 2}件` : '') : '直前の操作'); }
 // オンライン：自分が変えた直前の値を戻す（その後に相手が同じ値を変えていたら戻さない）
 // 配信用表示（?ov=me|both&room=…&s=席&c=端末ID）
 const OV = (() => { const q = new URLSearchParams(location.search), v = q.get('ov'); if (!['me','both','p1','p2'].includes(v)) return null;
@@ -1184,25 +1334,33 @@ let lastSM = null;   // ホストから届く「どの席にどの端末がい�
 const ovVert = () => OV && (OV.vert || (OV.auto && innerWidth < innerHeight * 2));
 const onHist = []; let undoing = false;
 let prevVals = null, localTick = false;   // 相手の変更を光らせる用
+let popVals = null;   // 増減した丸と数字をはずませる用
 function undoOnline(){
-  const e = onHist.pop();
+  const e = onHist.pop(); saveOnHist();
   if (!e){ toast('戻せる操作がありません'); render(); return; }
-  if (Object.keys(e.after).some(x => S[e.k][x] !== e.after[x])){ onHist.length = 0; toast('そのあとで値が変わったため戻せません'); render(); return; }
+  if (Object.keys(e.after).some(x => S[e.k][x] !== e.after[x])){ clearOnHist(); toast('そのあとで値が変わったため戻せません'); render(); return; }
+  const items = diffItems({[e.k]: e.after}, {[e.k]: e.before}, false).map(t => e.k === seat ? t : `${pn(e.k)} ${t}`);
   undoing = true; patch(e.k, e.before); undoing = false;
   addLog('↶ 取り消し：' + (e.m || '直前の操作'), e.k);
-  capMode.clear(); toast('直前の操作を戻しました');
+  capMode.clear(); toast(undoText(items));
 }
 function undo(){
   if (mode === 'online'){ undoOnline(); return; }
   if (mode !== 'offline') return;
   if (!hist.length){ toast('戻せる操作がありません'); return; }
-  const last = (S.game.log || [])[0];
-  S = JSON.parse(hist.pop()); lastDie = S.game.dice ? S.game.dice.n : null;
+  const last = (S.game.log || [])[0], A = S;
+  S = JSON.parse(hist.pop()); saveHist(); lastDie = S.game.dice ? S.game.dice.n : null;
+  const items = diffItems(A, S, true), g0 = A.game, g1 = S.game;
+  if (last && last.m === '対戦をリセットしました') items.splice(0, items.length, 'リセットする前の状態');
+  else if (g0.first !== g1.first) items.push(g1.first ? '先攻・後攻' : '先攻・後攻を未決定に');
+  else if ((g0.turn || 1) !== (g1.turn || 1)) items.push(`${pn(g1.active)} の番`);
+  else if (g0.phase !== g1.phase) items.push(`${PH[g1.phase]}フェーズ`);
+  else if (!items.length && (g0.dice && g0.dice.n) !== (g1.dice && g1.dice.n)) items.push('サイコロを振る前');
   const t = new Date(), ts = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
   S.game.log = [{ts, m: '↶ 取り消し：' + (last ? last.m : '直前の操作')}, ...(S.game.log || [])].slice(0, 40);
   capMode.clear();
   if (followOn() && S.game.first) bigP = S.game.active;
-  persist(); render(); toast('直前の操作を戻しました');
+  persist(); render(); toast(undoText(items));
 }
 function patch(k, o){
   snapshot();
@@ -1211,6 +1369,7 @@ function patch(k, o){
   if (mode === 'online' && !undoing && (k === 'p1' || k === 'p2') && (k === seat || S.game.oe)){
     const before = {}; for (const x in o) before[x] = S[k][x];
     onHist.push({k, before, after: {...o}, m: null}); if (onHist.length > 20) onHist.shift();
+    saveOnHist();
   }
   localTick = true;
   Object.assign(S[k], o);
@@ -1220,7 +1379,7 @@ function patch(k, o){
   persist(); render();
 }
 function addLog(msg, target){
-  const h = onHist[onHist.length - 1]; if (h && h.m === null) h.m = msg;
+  const h = onHist[onHist.length - 1]; if (h && h.m === null){ h.m = msg; saveOnHist(); }
   if (target && mode === 'online' && (seat === 'p1' || seat === 'p2') && target !== seat) msg += `（操作：${pn(seat)}）`;
   const t = new Date(); const ts = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
   const e = {ts, m: msg};
@@ -1273,7 +1432,7 @@ function hostAssign(target, ns, why){
     }
   }
   for (const [who, st] of moves){
-    if (who === 'host'){ seat = st; onHist.length = 0; store.set('kt-seat-host', st); if (st !== 'watch') bigP = st; }
+    if (who === 'host'){ seat = st; clearOnHist(); store.set('kt-seat-host', st); if (st !== 'watch') bigP = st; }
     else { who.seat = st; try { who.send({t:'seat', seat: st, want: st, assign: true, why: why || ''}); } catch(e){} }
   }
   netLog('ホスト：席の変更 ' + moves.map(([w, st]) => (w === 'host' ? 'ホスト' : '参加者' + w.mid) + '→' + (st === 'watch' ? '観戦' : st.toUpperCase())).join('・'));
@@ -1290,7 +1449,7 @@ function teardown(){
   for (const c of conns){ try { c.close(); } catch(e){} } conns.clear();
   if (conn){ try { conn.close(); } catch(e){} conn = null; }
   if (peer){ try { peer.destroy(); } catch(e){} peer = null; }
-  role = null; roomCode = null; netState = 'idle'; unacked = []; onHist.length = 0; prevVals = null; hostOpened = false;
+  role = null; roomCode = null; netState = 'idle'; unacked = []; onHist.length = 0; prevVals = null; popVals = null; hostOpened = false;
 }
 function startHost(code, resumeState){
   if (typeof Peer === 'undefined'){ toast('通信ライブラリを読み込めませんでした'); return; }
@@ -1300,6 +1459,7 @@ function startHost(code, resumeState){
   lastDie = S.game.dice ? S.game.dice.n : null;
   if (!resumeState) S.game.log = [{ts:new Date().toTimeString().slice(0,5), m:`対戦 ${code} を作成`}];
   seat = store.get('kt-seat-host') || 'p1'; bigP = seat === 'watch' ? 'p1' : seat;
+  if (resumeState) loadOnHist();
   store.set('kt-mode', 'online');
   peer = new Peer(PFX + code, window.KT_PEER_OPTS || {});
   peer.on('open', () => { hostOpened = true; netState = 'hosting'; retries = 0; netLog('ホスト：サーバーに接続'); persist(); render(); });
@@ -1404,7 +1564,7 @@ function dial(){
     if (m && m.t === 'pong') return;
     if (m && m.t === 'seat'){
       if (m.seat !== seat){
-        seat = m.seat; onHist.length = 0;
+        seat = m.seat; clearOnHist();
         if (seat !== 'watch'){ bigP = seat; store.set('kt-seat-guest', seat); }
         try { const l = JSON.parse(store.get('kt-last')); if (l && l.role === 'guest'){ l.watch = seat === 'watch'; store.set('kt-last', JSON.stringify(l)); } } catch(e){}
         netLog('参加：席が ' + seat.toUpperCase() + ' に'); toast(m.why === 'w' ? (seat === 'watch' ? '観戦者と交代しました（あなたは観戦）' : `${seat.toUpperCase()} に入りました`) : m.assign ? `ホストが席を変更しました（あなたは ${seat === 'watch' ? '観戦' : seat.toUpperCase()}）` : m.sync ? `席をホストの設定に合わせました（あなたは ${seat === 'watch' ? '観戦' : seat.toUpperCase()}）` : m.swap ? `ホストと席を入れ替えました（あなたは ${seat.toUpperCase()}）` : seat === 'watch' ? 'プレイヤーの席が埋まっているため、観戦で参加しました' : `選んだ席は相手が使っているため ${seat.toUpperCase()} になりました（ホストが席を選び直すと入れ替われます）`);
@@ -1417,7 +1577,7 @@ function dial(){
     const s = defaults();
     for (const k of ['game','p1','p2']) Object.assign(s[k], clean(k, m.s[k]));
     if (m.q) unacked = unacked.filter(u => u.q > m.q);
-    if (c._fresh){ c._fresh = false; lastDie = s.game.dice ? s.game.dice.n : null; prevVals = null; }   // つないだ直後は過去のサイコロを再生しない
+    if (c._fresh){ c._fresh = false; lastDie = s.game.dice ? s.game.dice.n : null; prevVals = null; popVals = null; loadOnHist(); }   // つないだ直後は過去のサイコロを再生しない
     for (const u of unacked) Object.assign(s[u.k], u.o);
     S = s; render();
   });
@@ -1603,7 +1763,7 @@ function doReset(){
   const d = defaults();
   for (const p of ['p1','p2']){ d[p].name = S[p].name; Object.assign(S[p], d[p]); }
   const oe = !!S.game.oe; Object.assign(S.game, d.game); S.game.oe = oe;
-  capMode.clear(); winHidden.clear(); onHist.length = 0;
+  capMode.clear(); winHidden.clear(); clearOnHist();
   if (mode === 'online' && role === 'host') broadcast(null, 0);
   persist(); render(); addLog('対戦をリセットしました');
 }
@@ -2195,6 +2355,7 @@ function render(){
   app.classList.toggle('ctrl-flip', mode === 'offline' && viewMode === 'equal' && flipOn() && !!S.game.first && S.game.active === other(bigP));
   document.body.classList.toggle('compact-body', compact);
   document.body.classList.toggle('nz-mini', noiseMini); document.body.classList.toggle('nopm', noPM); $('nopm').checked = noPM; $('nzmini').checked = noiseMini;
+  document.body.classList.toggle('keys', keysOn && finePtr.matches); $('keysbox').hidden = !finePtr.matches; $('keyson').checked = keysOn;
   $('compactbtn').textContent = compact ? '詳細' : '簡潔'; $('compactbtn').title = compact ? 'ヒントやログも見られる詳細表示に切り替え' : 'スクロールなしの簡潔表示に切り替え';
   document.querySelectorAll('.sec').forEach(s => {
     const c = collapsed.has(s.dataset.sec) || (s.dataset.sec === 'noise' && noiseMini); s.classList.toggle('closed', c);
@@ -2212,7 +2373,7 @@ function render(){
 
   const bottom = bigP, top = other(bottom);
   updatePanel($('panel-bottom'), bottom); updatePanel($('panel-top'), top); updateMini(top);
-  flashRemote(); renderOverlay();
+  flashRemote(); popChanges(); slides.forEach(s => { if (s.on) paintSlide(s); }); renderOverlay();
   const wb = $('watchbar'); wb.hidden = !(mode === 'online' && seat === 'watch' && !OV);
   if (!wb.hidden) wb.querySelectorAll('[data-wswap]').forEach(x => { const l = `${x.dataset.wswap.toUpperCase()}と交代`; x.title = pn(x.dataset.wswap) + 'と交代'; x.dataset.label = l; if (!x.classList.contains('armed')) setBtnLabel(x, l); });
   // 「自分だけ」で相手が見えていないときも、相手の勝利（VOL10）を出す
@@ -2402,6 +2563,35 @@ function flashRemote(){
   }
   if (ch.length <= 2) toast(ch.map(([p, k, a, b]) => `${pn(p)}：` + (k === 'lu' ? `LIMITED ${b ? '使用済み' : '使えるに戻した'}` : `${NAME[k]} ${a}→${b}`)).join('　'));
 }
+// 増えた丸・減った丸と数字を一瞬はずませる（押した手応え。動きを減らす設定の端末ではCSS側で止める）
+function replay(el, cls, i){
+  if (!el || !el.getClientRects().length) return;   // 出ていない表示（詳細／簡潔のもう片方）には付けない
+  el.classList.remove('pop','fade','bump'); void el.offsetWidth; if (i !== undefined) el.style.setProperty('--i', i); el.classList.add(cls);
+}
+document.addEventListener('animationend', e => { if (['kpop','kfade','kbump'].includes(e.animationName)) e.target.classList.remove('pop','fade','bump'); });
+function popChanges(){
+  const KS = ['vol','noise','a','b','o'], cur = {p1:{}, p2:{}}, was = popVals;
+  for (const p of ['p1','p2']) for (const k of KS) cur[p][k] = S[p][k] || 0;
+  popVals = cur;
+  if (!was || OV) return;
+  for (const p of ['p1','p2']){
+    const pan = document.querySelector(`.player[data-p="${p}"]`); if (!pan) continue;
+    for (const k of KS){
+      const a = was[p][k], b = cur[p][k]; if (a === b) continue;
+      replay(pan.querySelector(`[data-f="t-${k}"]`), 'bump');
+      replay(pan.querySelector(k === 'vol' ? '[data-f="voln"]' : k === 'noise' ? '[data-f="noisen"]' : `[data-f="${k}n"]`), 'bump');
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      pan.querySelectorAll(`[data-act="set"][data-k="${k}"]`).forEach(x => { const v = +x.dataset.v; if (v > lo && v <= hi) replay(x, b > a ? 'pop' : 'fade', b > a ? v - lo - 1 : hi - v); });
+    }
+  }
+}
+// 押している間だけ少し沈める（iPhoneの :active は効かないことがあるので自前で付ける）
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.board button'); if (!b || b.disabled) return;
+  b.classList.add('press');
+  const off = () => { setTimeout(() => b.classList.remove('press'), 80); ['pointerup','pointercancel'].forEach(t => removeEventListener(t, off, true)); };
+  ['pointerup','pointercancel'].forEach(t => addEventListener(t, off, true));
+}, {passive: true});
 function inviteURL(){ const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', roomCode || ''); return u.toString(); }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let toastT;
@@ -2413,8 +2603,72 @@ function toastAction(msg, label, fn){
   t.appendChild(b); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 5000);
 }
 
+// ---------- 丸をなぞって数を変える ----------
+// 丸の並びの上で指（マウス）を動かすと、指の下の丸の数になる。離したときに1回分の操作として確定。上下に大きく外れるとその間は元の数に戻る
+const PIPBOX = '.cpips,.voltrack,.noise,.tokens';
+const slides = new Map(); let slideGuard = 0, slideBox = null;
+function slideVal(s, x, y){
+  if (y < s.top - 70 || y > s.bot + 70) return s.cur;
+  const row = s.rows.reduce((a, r) => Math.abs(r.cy - y) < Math.abs(a.cy - y) ? r : a);
+  let v = row.pips[0].v - 1;
+  for (const q of row.pips) if (row.dir > 0 ? x >= q.l - 3 : x <= q.r + 3) v = q.v;
+  return Math.max(0, Math.min(capOf(s.p, s.k), v));
+}
+function paintSlide(s){
+  s.box.querySelectorAll('[data-act="set"]').forEach(b => b.classList.toggle('on', +b.dataset.v <= s.v));
+  if (!s.bub){ s.bub = document.createElement('div'); s.bub.className = 'slidebub c-' + s.k; document.body.appendChild(s.bub); }
+  s.bub.innerHTML = s.v === s.cur ? `<b>${s.cur}</b>` : `${s.cur}<i>→</i><b>${s.v}</b>`;
+  const w = s.bub.offsetWidth, h = s.bub.offsetHeight;   // 指で隠れないように、その人から見て丸の上側に出す
+  s.bub.style.left = Math.max(6, Math.min(innerWidth - w - 6, s.x - w / 2)) + 'px';
+  s.bub.style.top = Math.max(4, Math.min(innerHeight - h - 4, s.up ? s.bot + 14 : s.top - h - 14)) + 'px';
+  s.bub.classList.toggle('up', s.up);
+}
+function endSlide(id){ const s = slides.get(id); if (!s) return null; slides.delete(id); if (s.bub) s.bub.remove(); s.box.classList.remove('sliding'); return s; }
+document.addEventListener('pointerdown', e => {
+  slideGuard = 0;   // 次に触ったら、なぞった直後のクリック無視は終わり
+  if (e.button > 0) return;
+  const box = e.target.closest(PIPBOX), pan = box && box.closest('.player'); if (!pan) return;
+  const p = pan.dataset.p, bs = [...box.querySelectorAll('[data-act="set"]')], k = bs[0] && bs[0].dataset.k;
+  if (!k || !canEdit(p) || capMode.has(p + ':' + k)) return;
+  const rows = [];
+  for (const b of bs){
+    const r = b.getBoundingClientRect(); if (!r.width) return;
+    const cy = r.top + r.height / 2; let row = rows.find(q => Math.abs(q.cy - cy) < r.height / 2);
+    if (!row) rows.push(row = {cy, pips: []});
+    row.pips.push({v: +b.dataset.v, l: r.left, r: r.right});
+  }
+  rows.forEach(r => r.dir = r.pips[r.pips.length - 1].l >= r.pips[0].l ? 1 : -1);
+  const bb = box.getBoundingClientRect();
+  const s = {p, k, box, rows, top: Math.max(bb.top, Math.min(...rows.map(r => r.cy)) - 40), bot: Math.min(bb.bottom, Math.max(...rows.map(r => r.cy)) + 40), cur: S[p][k] || 0, x: e.clientX, y0: e.clientY, x0: e.clientX, pip: e.target.closest('[data-act="set"]'), on: false, far: false, up: rows[0].dir < 0};
+  s.v0 = s.v = slideVal(s, e.clientX, e.clientY);
+  slides.set(e.pointerId, s);
+});
+document.addEventListener('pointermove', e => {
+  const s = slides.get(e.pointerId); if (!s) return;
+  if (!s.on){
+    if (Math.hypot(e.clientX - s.x0, e.clientY - s.y0) < 9) return;
+    s.on = true; s.box.classList.add('sliding'); try { s.box.setPointerCapture(e.pointerId); } catch(x){}
+  }
+  s.x = e.clientX; s.v = slideVal(s, e.clientX, e.clientY); if (s.v !== s.v0) s.far = true;
+  paintSlide(s);
+});
+document.addEventListener('pointerup', e => {
+  const s = endSlide(e.pointerId); if (!s || !s.on) return;
+  slideGuard = performance.now() + 400; slideBox = s.box;   // なぞったあとに届くクリックは無視
+  popVals = null; render();               // 見た目を元に戻してから確定（増減の動きは下で1回だけ）
+  if (s.far) setVal(s.p, s.k, s.v); else if (s.pip) tapPip(s.p, s.k, +s.pip.dataset.v, s.box);
+});
+document.addEventListener('pointercancel', e => { const s = endSlide(e.pointerId); if (s && s.on) render(); });
+// なぞっている間はブラウザのスクロール・フリック処理を止める（直後のタップが無視されるのを防ぐ）
+['touchmove','touchend'].forEach(t => $('board').addEventListener(t, e => { if (e.cancelable && ([...slides.values()].some(s => s.on && s.box.contains(e.target)) || (t === 'touchend' && performance.now() < slideGuard && slideBox && slideBox.contains(e.target)))) e.preventDefault(); }, {passive: false}));   // もう1人が同時に押したボタンは止めない
+function tapPip(p, k, v, el){
+  if (noPMActive() && el.closest('.player').id === 'panel-bottom' && v === (S[p][k] || 0)) adjust(p, k, -1);   // ＋−を隠しているときは、一番上の丸をもう一度で1つ減らす
+  else setVal(p, k, v);
+}
+
 // ---------- events ----------
 document.addEventListener('click', e => {
+  if (performance.now() < slideGuard && e.target.closest(PIPBOX)) return;
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('sec-head')){
     const key = b.closest('.sec').dataset.sec;
@@ -2427,8 +2681,7 @@ document.addEventListener('click', e => {
     const p = panel.dataset.p;
     if (!canEdit(p)){ toast(seat === 'watch' && mode === 'online' ? '観戦中は操作できません' : '相手の値は操作できません'); return; }
     if (b.dataset.act === 'adj') adjust(p, b.dataset.k, +b.dataset.d);
-    else if (noPMActive() && panel.id === 'panel-bottom' && +b.dataset.v === (S[p][b.dataset.k] || 0)) adjust(p, b.dataset.k, -1);   // ＋−を隠しているときは、一番上の丸をもう一度で1つ減らす
-    else setVal(p, b.dataset.k, +b.dataset.v);
+    else tapPip(p, b.dataset.k, +b.dataset.v, b);
     return;
   }
   if (b.dataset.capt === 'noise' && compact && !capMode.has(b.closest('.player').dataset.p + ':noise')){ setNoiseMini(!noiseMini); return; }
@@ -2467,7 +2720,7 @@ document.addEventListener('click', e => {
   }
   if (b.dataset.seat){
     if (role === 'host'){ hostAssign('host', b.dataset.seat); return; }
-    seat = b.dataset.seat; onHist.length = 0; store.set(role === 'host' ? 'kt-seat-host' : 'kt-seat-guest', seat);
+    seat = b.dataset.seat; clearOnHist(); store.set(role === 'host' ? 'kt-seat-host' : 'kt-seat-guest', seat);
     if (seat !== 'watch') bigP = seat; sendHello(); if (role === 'host') broadcast(null, 0); render(); return;
   }
 });
@@ -2487,6 +2740,67 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.target.classList.contains('pname') || e.target.classList.contains('nmfield'))) e.target.blur();
 });
+// ---------- キーボード操作（PC） ----------
+const KEYMAP = {KeyQ:['vol',1], KeyA:['vol',-1], KeyW:['a',1], KeyS:['a',-1], KeyE:['b',1], KeyD:['b',-1], KeyR:['o',1], KeyF:['o',-1], KeyT:['noise',1], KeyG:['noise',-1]};
+const finePtr = matchMedia('(any-pointer:fine)');
+let keysOn = store.get('kt-keys') !== '0', tabbed = false;   // tabbed: Tabキーでボタンを選んでいるか
+document.addEventListener('pointerdown', () => { tabbed = false; }, true);
+const KEYHELP = (() => {
+  const k = t => `<kbd>${t}</kbd>`;
+  return `<table><tr><th></th><th>${IC.vol}</th><th>${IC.a}</th><th>${IC.b}</th><th>${IC.o}</th><th>ノイズ</th></tr>
+    <tr><th>＋</th>${['Q','W','E','R','T'].map(x => `<td>${k(x)}</td>`).join('')}</tr><tr><th>−</th>${['A','S','D','F','G'].map(x => `<td>${k(x)}</td>`).join('')}</tr></table>
+    <p><span>${k('Space')} サイコロ</span><span>${k('N')} ターン終了</span><span>${k('Z')} 戻す</span><span>${k('L')} LIMITED</span></p>`;
+})();
+$('keyhelp').innerHTML = KEYHELP; $('keylegend').innerHTML = KEYHELP + '<p class="ks"><span><kbd>Shift</kbd> を押しながらで左側</span></p>';
+document.addEventListener('keydown', e => {
+  if (!keysOn || OV || e.altKey || e.metaKey) return;
+  if (e.key === 'Tab') tabbed = true;
+  const t = e.target; if (t.closest && t.closest('input:not([type=checkbox]),textarea,select')) return;
+  const picking = diceStage && !diceStage.hidden;
+  if (e.code === 'Escape'){
+    if (picking){ if (diceStage.classList.contains('picking')) closeDice(); else closeDiceByUser(); }
+    else if ($('dicemenu')) closeDiceMenu();
+    else if (!$('capsheet').hidden) $('capsheet').hidden = true;
+    else if (!$('settings').hidden) closeSettings();
+    else if (!$('fpsheet').hidden){ fpClosed = true; render(); }
+    return;
+  }
+  if (e.ctrlKey && e.code !== 'KeyZ') return;
+  if (!$('settings').hidden || !$('capsheet').hidden || !$('fpsheet').hidden) return;
+  if (e.code === 'Space'){
+    if (tabbed && t.closest && t.closest('button,a,summary,[role=button],input')) return;   // Tabで選んだボタンはふつうに押せるように
+    e.preventDefault(); if (e.repeat) return;
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    if (!picking){ closeDiceMenu(); rollNow(); }
+    else if (diceStage.classList.contains('picking')) throwByKey();
+    else diceStage.querySelector('.dveil').click();   // 転がっている間は結果へ、結果が出ていれば閉じる
+    return;
+  }
+  if (picking || e.repeat) return;
+  const act = KEYMAP[e.code], sideP = e.shiftKey && viewMode === 'equal' ? $('panel-top').dataset.p : $('panel-bottom').dataset.p;
+  if (!act && !['KeyN','KeyZ','KeyL'].includes(e.code)) return;
+  e.preventDefault();
+  if (mode === 'online' && seat === 'watch'){ toast('観戦中は操作できません'); return; }
+  if (e.code === 'KeyN'){ endTurn(); return; }
+  if (e.code === 'KeyZ'){ undo(); return; }
+  if (!canEdit(sideP)){ toast('相手の値は操作できません'); return; }
+  if (act) adjust(sideP, act[0], act[1]); else toggleLimited(sideP);
+});
+// Spaceでサイコロを投げる（はじく画面が出ているとき）。先攻決めは1回で1個ずつ
+function throwByKey(){
+  if (!pick || pick.drags.size) return;
+  const ang = -Math.PI / 2 + (Math.random() - .5) * 1.4, v = {vx: Math.cos(ang) * 1.1, vy: Math.sin(ang) * 1.1};
+  if (pick.kind === 'fp'){
+    const i = [0, 1].find(k => !pick.thrown[k]); if (i === undefined) return;
+    if (pick.pos[i].y < innerHeight / 2) v.vy = -v.vy;
+    pick.thrown[i] = true; fpRollOne(i, {x: pick.pos[i].x, y: pick.pos[i].y, ...v});
+    if (pick.thrown[0] && pick.thrown[1]) diceStage.classList.remove('picking');
+    return;
+  }
+  pendingThrow = {x: pick.g.x, y: pick.g.y, ...v, at: Date.now()};
+  diceStage.classList.remove('picking'); pick = null;
+  if (!roll()){ pendingThrow = null; closeDice(); }
+}
 const swapBig = () => { bigP = other(bigP); render(); };
 $('mini').addEventListener('click', e => { if (e.target.closest('[data-capsheet]')) return; if (mode === 'online' && (seat === 'p1' || seat === 'p2')) return; swapBig(); });   // オンラインの対戦者は相手の1行を押しても切り替えない
 $('mini').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); swapBig(); } });
@@ -2564,7 +2878,7 @@ $('follow').onchange = e => store.set('kt-follow', e.target.checked ? '1' : '0')
 let firstVisit = false;
 $('m-off').onclick = () => {
   if (mode === 'offline'){ if (firstVisit){ firstVisit = false; closeSettings(); } return; }   // 初回は「1台で遊ぶ」を選んだらそのまま盤面へ
-  teardown(); mode = 'offline'; seat = 'p1'; S = loadJSON('kt-offline') || defaults(); store.set('kt-mode', 'offline'); lastDie = S.game.dice ? S.game.dice.n : null; loadView(); bigP = followOn() && S.game.first ? S.game.active : 'p1'; render();
+  teardown(); mode = 'offline'; seat = 'p1'; S = loadJSON('kt-offline') || defaults(); loadHist(); store.set('kt-mode', 'offline'); lastDie = S.game.dice ? S.game.dice.n : null; loadView(); bigP = followOn() && S.game.first ? S.game.active : 'p1'; render();
 };
 $('m-on').onclick = () => { if (mode === 'online') return; persist(); hist.length = 0; mode = 'online'; store.set('kt-mode', 'online'); S = defaults(); loadView(); render(); };
 $('host').onclick = () => startHost(newCode(), null);
@@ -2598,6 +2912,7 @@ async function setWake(on, quiet){
 }
 if (!('wakeLock' in navigator)) $('wakewrap').hidden = true;
 $('wake').checked = store.get('kt-wake') !== '0';
+$('keyson').onchange = e => { keysOn = e.target.checked; store.set('kt-keys', keysOn ? '1' : '0'); render(); };
 $('nzmini').onchange = e => setNoiseMini(e.target.checked);
 $('nopm').onchange = e => { noPM = e.target.checked; store.set('kt-nopm', noPM ? '1' : '0'); render(); };
 try { localStorage.removeItem('kt-swipe'); } catch(e){}   // 廃止した「スワイプで投げる」設定の保存値を片付ける
@@ -2641,7 +2956,7 @@ if (OV && /^[A-Z0-9]{4}$/.test(qroom)){
   render(); startGuest(qroom, false);
   history.replaceState(null, '', location.pathname);
 } else {
-  if (store.get('kt-mode') === 'online'){ mode = 'online'; S = defaults(); }
+  if (store.get('kt-mode') === 'online'){ mode = 'online'; S = defaults(); } else loadHist();
   loadView();
   lastDie = S.game.dice ? S.game.dice.n : null;   // 再読み込みで前のサイコロを再生しない
   if (followOn() && S.game.first) bigP = S.game.active;
