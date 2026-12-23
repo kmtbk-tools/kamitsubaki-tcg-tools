@@ -926,6 +926,19 @@ body.ovmode>*:not(#ov){display:none!important}
 @media (max-width:999px) and (max-height:620px){ .compact .die{width:50px;height:50px} .compact #endturn,.compact #undo{min-height:50px} .compact .die .dgo{font-size:17px} }
 @media (orientation:landscape) and (max-height:540px){ .compact .die{width:46px;height:46px;border-radius:11px} .compact #ctrl .btn{min-height:46px} .compact .die .dgo{font-size:16px} .die::after{inset:-6px -3px -4px -10px} }
 @media (min-width:1000px) and (min-height:600px){ .compact .die{width:84px;height:84px;border-radius:18px} .compact .die .dgo{font-size:24px} .compact .die .dvals{font-size:26px} .compact .die .dvals.many{font-size:20px} .compact #undo{min-height:84px} .compact #endturn{font-size:18px} }
+/* はじく画面では、どこを触ってもブラウザのスクロール扱いにしない（サイコロ以外の所からはじくと、途中で操作が打ち切られて投げられなかったため） */
+.dstage.picking,.dstage.picking *{touch-action:none}
+/* サイコロの個数を選ぶボタン：横幅いっぱいに5つ、数字を大きく */
+.dcount{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:440px;margin:0 auto 12px}
+.dcount button,.dicemenu button{display:flex;align-items:baseline;justify-content:center;gap:1px;padding:0;min-width:0;height:60px;line-height:58px;border-radius:14px;border:1.5px solid rgba(236,232,248,.28);background:#241f3d;color:var(--fg);font-size:12px;font-weight:700;touch-action:none;-webkit-user-select:none;user-select:none}
+.dcount button b,.dicemenu button b{font-family:var(--f-num);font-size:28px;font-weight:800;line-height:inherit}
+.dcount button[aria-pressed="true"],.dicemenu button[aria-pressed="true"]{background:var(--gold);color:#1a1408;border-color:#f0dba8}
+.dcount button:active,.dicemenu button:active,.dicemenu button.hot{transform:scale(.95);border-color:#fff}
+.dicemenu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px;width:min(380px,calc(100vw - 16px));border-radius:16px}
+.dicemenu .dm-t{grid-column:1/-1;font-size:13px;color:var(--fg);margin:0 2px}
+.dicemenu button.hot{background:#3a3260;color:#fff}
+@media (max-height:620px){ .dcount button{height:52px;line-height:50px} .dpick small{display:none} }
+@media (max-height:500px){ .dcount{width:min(320px,100%);margin:0;flex:0 0 auto} .dcount button{height:46px;line-height:44px} .dcount button b{font-size:24px} }
 </style>
 </head>
 <body>
@@ -1943,7 +1956,7 @@ function buildDiceStage(){
     ${Array.from({length: MAXD}, (_, i) => `<div class="dshadow" data-i="${i}"></div>`).join('')}
     ${Array.from({length: MAXD}, (_, i) => `<div class="dmover" data-i="${i}">${cube}<span class="dtag"></span></div>`).join('')}
     <div class="dresult"><div class="dres dres-flip"></div><div class="dres dres-main"></div><div class="dfp" data-i="0"></div><div class="dfp" data-i="1"></div><div class="dhint">タップで閉じる</div></div>
-    <div class="dpick"><div class="dcount" role="group" aria-label="振る個数">${[1,2,3,4,5].map(n => `<button type="button" data-dn="${n}">${n}個</button>`).join('')}</div>
+    <div class="dpick"><div class="dcount" role="group" aria-label="振る個数">${[1,2,3,4,5].map(n => `<button type="button" data-dn="${n}" aria-label="${n}個"><b>${n}</b>個</button>`).join('')}</div>
       <span class="dpick-t"></span><small class="dpick-s"></small><button type="button" class="btn dcancel">✕ やめる</button></div>`;
   document.body.appendChild(diceStage);
   diceStage.addEventListener('click', e => {
@@ -1963,6 +1976,7 @@ function buildDiceStage(){
   // つかんで、はじいて投げる（2人同時に別々の指でも投げられる）
   diceStage.addEventListener('pointerdown', e => {
     if (!pick || !diceStage.classList.contains('picking')) return;
+    const cn = e.target.closest('.dcount [data-dn]'); if (cn){ setDiceN(+cn.dataset.dn); layoutPick(); return; }   // 個数は触った瞬間に切り替える
     if (e.target.closest('.dcount,.dcancel')) return;
     // 画面のどこを触ってもはじける。サイコロの上でなくても、いちばん近いサイコロ（先攻決めは自分の側のまだ投げていないもの）をつかむ
     let mv = e.target.closest('.dmover'), i = mv ? +mv.dataset.i : -1;
@@ -2761,7 +2775,7 @@ const KEYHELP = (() => {
   const k = t => `<kbd>${t}</kbd>`;
   return `<table><tr><th></th><th>${IC.vol}</th><th>${IC.a}</th><th>${IC.b}</th><th>${IC.o}</th><th>ノイズ</th></tr>
     <tr><th>＋</th>${['Q','W','E','R','T'].map(x => `<td>${k(x)}</td>`).join('')}</tr><tr><th>−</th>${['A','S','D','F','G'].map(x => `<td>${k(x)}</td>`).join('')}</tr></table>
-    <p><span>${k('Space')} サイコロ</span><span>${k('N')} ターン終了</span><span>${k('Z')} 戻す</span><span>${k('L')} LIMITED</span></p>`;
+    <p><span>${k('Space')} サイコロ</span><span>${k('1')}〜${k('5')} 個数</span><span>${k('N')} ターン終了</span><span>${k('Z')} 戻す</span><span>${k('L')} LIMITED</span></p>`;
 })();
 $('keyhelp').innerHTML = KEYHELP; $('keylegend').innerHTML = KEYHELP + '<p class="ks"><span><kbd>Shift</kbd> を押しながらで左側</span></p>';
 document.addEventListener('keydown', e => {
@@ -2786,6 +2800,12 @@ document.addEventListener('keydown', e => {
     if (!picking){ closeDiceMenu(); rollNow(); }
     else if (diceStage.classList.contains('picking')) throwByKey();
     else diceStage.querySelector('.dveil').click();   // 転がっている間は結果へ、結果が出ていれば閉じる
+    return;
+  }
+  const dg = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+  if (dg && !e.shiftKey && !e.repeat && !(mode === 'online' && seat === 'watch')){   // 1〜5：個数を選ぶ（はじく画面が出ていなければ出す）
+    if (!picking){ e.preventDefault(); setDiceN(+dg[1]); closeDiceMenu(); render(); rollNow(); }
+    else if (diceStage.classList.contains('picking') && pick && pick.kind !== 'fp' && !pick.drags.size){ e.preventDefault(); setDiceN(+dg[1]); layoutPick(); }
     return;
   }
   if (picking || e.repeat) return;
@@ -2831,16 +2851,19 @@ function rollNow(){ openDicePicker(); }   // サイコロは常に画面に出�
 function openDiceMenu(){
   if (mode === 'online' && seat === 'watch'){ toast('観戦中は操作できません'); return; }
   const m = document.createElement('div'); m.className = 'dicemenu'; m.id = 'dicemenu'; m.setAttribute('role', 'menu');
-  m.innerHTML = '<span class="dm-t">何個振る？</span>' + Array.from({length: MAXD}, (_, i) => `<button type="button" data-dn="${i+1}" aria-pressed="${i+1 === diceN}">${i+1}個</button>`).join('');
+  m.innerHTML = '<span class="dm-t">何個振る？</span>' + Array.from({length: MAXD}, (_, i) => `<button type="button" data-dn="${i+1}" aria-pressed="${i+1 === diceN}" aria-label="${i+1}個"><b>${i+1}</b>個</button>`).join('');
   document.body.appendChild(m);
   const r = $('die').getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
   m.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + 'px';
   m.onclick = ev => {
     const b = ev.target.closest('[data-dn]'); if (!b) return; ev.stopPropagation();
-    setDiceN(+b.dataset.dn); closeDiceMenu(); render(); rollNow();
+    pickCount(+b.dataset.dn);
   };
 }
+function pickCount(n){ setDiceN(n); closeDiceMenu(); render(); rollNow(); }
+// 長押ししたまま指をすべらせて個数を選べるように：指の下の個数
+const menuAt = e => { const x = $('dicemenu') && document.elementFromPoint(e.clientX, e.clientY); return x ? x.closest('#dicemenu [data-dn]') : null; };
 let dieHoldT = null, dieHeld = false;
 // 指を離した時点で反応させる（少し指がずれるとブラウザがクリックを出さず、押しても反応しないことがあったため）。ボタンの外側28pxまでは押したとみなす
 let dieDown = null, dieActed = 0;
@@ -2852,9 +2875,11 @@ $('die').addEventListener('pointerdown', e => {
 $('die').addEventListener('pointerup', e => {
   clearTimeout(dieHoldT); if (dieDown !== e.pointerId) return; dieDown = null;
   const r = $('die').getBoundingClientRect(), m = 28;
-  if (dieHeld || e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) return;
+  if (dieHeld){ const b = menuAt(e); if (b){ ignoreClickUntil = Math.max(ignoreClickUntil, performance.now() + 350); pickCount(+b.dataset.dn); } return; }
+  if ( e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) return;
   dieActed = performance.now(); ignoreClickUntil = Math.max(ignoreClickUntil, performance.now() + 350); dieTap();
 });
+$('die').addEventListener('pointermove', e => { if (!dieHeld || !$('dicemenu')) return; const b = menuAt(e); document.querySelectorAll('#dicemenu [data-dn]').forEach(x => x.classList.toggle('hot', x === b)); });
 $('die').addEventListener('pointercancel', () => { clearTimeout(dieHoldT); dieDown = null; });
 $('die').addEventListener('contextmenu', e => e.preventDefault());   // 長押しでブラウザのメニューが出ないように
 $('die').onclick = e => {
