@@ -23,12 +23,12 @@
   --bg:#0f0d1a; --bg2:#171427; --panel:#1c1830; --line:#3a3354; --line-soft:#2a2540;
   --fg:#ece6f5; --muted:#a59cba; --dim:#8d85a6;
   --gold:#d6b46a; --gold-soft:#5a4a2a; --ink:#1a1408;
-  --alpha:#e59a9f; --beta:#93c7dc; --omega:#786b97; --omega-t:#a99bd0; --noise:#8d8aa0;
+  --alpha:#dc939a; --beta:#8abcd0; --omega:#7d6fa4; --omega-t:#a99bd0; --noise:#8d8aa0;
   --ok:#6fcf97; --warn:#f2a65a; --bad:#e2667a;
   --f-disp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
   --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
   --f-num:var(--f-disp);   /* 数字も名前と同じ太い明朝に（書体は2種類だけ） */
-  --vol:#fcd233; --vol-off:#8a7a3e;   /* VOL：トークンと同じ黄色 */
+  --vol:#e2bb58; --vol-off:#756436;   /* VOL：落ち着いた金色 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -119,7 +119,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .sec-label .num small{font-size:15px;color:var(--dim)}
 .voltrack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:6px}
 .vp{aspect-ratio:1;width:100%;max-width:100%;border-radius:50%;border:1.5px solid var(--vol-off);background:transparent;padding:0;display:grid;place-items:center;font-family:var(--f-num);font-size:12px;color:var(--dim);transition:background .15s,border-color .15s}
-.vp.on{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--vol);border-color:var(--vol);color:transparent}
+.vp.on{background:radial-gradient(circle,rgba(255,255,255,0) 0 63%,rgba(255,255,255,.34) 64.5% 67%,rgba(255,255,255,0) 68.5%),linear-gradient(155deg,var(--h),var(--m) 48%,var(--d));border-color:var(--d);color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.45)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .step{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto}
 .step button{border:0;background:var(--bg2);width:44px;height:44px;font-size:19px;font-weight:700}
@@ -135,10 +135,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .mname{font-family:var(--f-num);font-weight:700;font-size:26px;line-height:1;text-align:center}
 .tokens{display:flex;gap:5px;min-width:0}
 .tk{width:28px;height:28px;flex:0 1 28px;min-width:16px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--c);opacity:.65;background:transparent;padding:0}
-.tk.on{opacity:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--c);box-shadow:0 0 10px -2px var(--c)}
+.tk.on{opacity:1;background:radial-gradient(circle,rgba(255,255,255,0) 0 63%,rgba(255,255,255,.34) 64.5% 67%,rgba(255,255,255,0) 68.5%),linear-gradient(155deg,var(--h),var(--m) 48%,var(--d));border-color:var(--d)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.45)}
 .mcount{font-family:var(--f-num);font-size:28px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
 .mcount.full{color:var(--warn)}
-.c-vol{--c:var(--vol)} .c-noise{--c:var(--noise)} .c-a{--c:var(--alpha)} .c-b{--c:var(--beta)} .c-o{--c:var(--omega)}
+/* 点いている丸：h=明るい側 m=中間 d=暗い側（縁） */
+.c-vol,.voltrack,.ovg.v{--c:var(--vol);--h:#f3dc97;--m:#d9ad48;--d:#a87a22} .c-a,.ovg.a{--h:#efb9bb;--m:#d3808a;--d:#a1505e} .c-b,.ovg.b{--h:#b9dde9;--m:#7db1c7;--d:#467d96} .c-o,.ovg.o{--h:#ab9fce;--m:#7b6da1;--d:#4f436f}
+.c-noise{--c:var(--noise)} .c-a{--c:var(--alpha)} .c-b{--c:var(--beta)} .c-o{--c:var(--omega)}
 .c-a .mname{color:var(--alpha)} .c-b .mname{color:var(--beta)} .c-o .mname{color:var(--omega-t)}
 .win{position:absolute;inset:0;border-radius:14px;background:rgba(15,13,26,.88);display:grid;place-items:center;text-align:center;z-index:2;padding:16px}
 .win h2{font-family:var(--f-disp);font-size:clamp(20px,7cqw,30px);margin:0;color:var(--gold);letter-spacing:.02em;overflow-wrap:anywhere;text-align:center}
@@ -277,10 +279,10 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .cpips{display:flex;gap:3px;align-items:center;min-width:0;height:100%}
 .cp{flex:1 1 0;min-width:0;max-width:32px;max-height:100%;aspect-ratio:1;padding:0;border-radius:50%;background:transparent;display:grid;place-items:center;font-family:var(--f-num);font-size:10px;color:var(--dim);line-height:1}
 .cp-vol{border:1.5px solid var(--vol-off)}
-.cp-vol.on{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--vol);border-color:var(--vol);color:transparent}
+.cp-vol.on{background:radial-gradient(circle,rgba(255,255,255,0) 0 63%,rgba(255,255,255,.34) 64.5% 67%,rgba(255,255,255,0) 68.5%),linear-gradient(155deg,var(--h),var(--m) 48%,var(--d));border-color:var(--d);color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.45)}
 .cp-tk{border:1.5px solid var(--c);opacity:.65}
 .c-o .cp-tk:not(.on),.c-o .tk:not(.on){border-color:var(--omega-t)}
-.cp-tk.on{opacity:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--c);box-shadow:0 0 8px -2px var(--c)}
+.cp-tk.on{opacity:1;background:radial-gradient(circle,rgba(255,255,255,0) 0 63%,rgba(255,255,255,.34) 64.5% 67%,rgba(255,255,255,0) 68.5%),linear-gradient(155deg,var(--h),var(--m) 48%,var(--d));border-color:var(--d)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.45)}
 .cp-noise{aspect-ratio:3/4;border-radius:3px;border:1px solid #5d5679;flex:0 0 auto;height:calc(100% - 4px);max-height:32px;width:auto;max-width:none}
 .cp-noise.on{background:repeating-linear-gradient(135deg,#3b3752 0 4px,#2c2942 4px 8px);border-color:var(--noise)}
 .cp.sealed{opacity:.3;border-style:dashed;pointer-events:none}
@@ -302,7 +304,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 /* LIMITED: 使える / 使用済み */
 .limtog{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--gold);background:linear-gradient(180deg,#3a2f17,#2a2212);color:var(--gold);border-radius:999px;padding:3px 10px 3px 4px;font-size:12px;font-weight:700;min-height:30px;flex:0 0 auto;letter-spacing:.04em}
 .limtog .ic{width:26px;height:26px}
-.limtog:not(.used){box-shadow:0 0 0 1px rgba(214,180,106,.35),0 0 12px -2px rgba(214,180,106,.55)}
+.limtog:not(.used){box-shadow:0 0 0 1px rgba(214,180,106,.3),0 0 8px -3px rgba(214,180,106,.45)}
 .limtog:not(.used) [data-f="limst"]::before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#7fd88f;margin-right:.35em;vertical-align:.08em;box-shadow:0 0 6px #7fd88f}
 .limtog.used{border-color:var(--line);border-style:dashed;background:var(--bg2);color:var(--dim);font-weight:500}
 .limtog.used [data-f="limst"]{text-decoration:line-through;text-decoration-thickness:1px}
@@ -643,8 +645,8 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
   .dstage.picking .dpick{display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap}
   .dpick small{display:none} .dcount{margin:0} .dpick .dcancel{margin:0;min-height:40px;min-width:0}
 }
-.dmover.fpc-p1 .dface{box-shadow:inset 0 0 0 calc(var(--ds) * .07) #e59a9f,inset -3px -5px 10px rgba(80,50,20,.18)}
-.dmover.fpc-p2 .dface{box-shadow:inset 0 0 0 calc(var(--ds) * .07) #93c7dc,inset -3px -5px 10px rgba(80,50,20,.18)}
+.dmover.fpc-p1 .dface{box-shadow:inset 0 0 0 calc(var(--ds) * .07) var(--alpha),inset -3px -5px 10px rgba(80,50,20,.18)}
+.dmover.fpc-p2 .dface{box-shadow:inset 0 0 0 calc(var(--ds) * .07) var(--beta),inset -3px -5px 10px rgba(80,50,20,.18)}
 .dcount button{min-width:44px;height:34px;border-radius:17px;border:1px solid var(--line);background:rgba(23,20,39,.9);color:var(--fg);font-size:13px}
 .dcount button[aria-pressed="true"]{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
 .dstage.pick-fp .dcount{display:none}
@@ -711,7 +713,7 @@ body.ovmode>*:not(#ov){display:none!important}
 .ovg .ic{width:calc(4.6*var(--u));height:calc(4.6*var(--u));flex:0 0 auto}
 .ovp{display:flex;gap:calc(.55*var(--u))}
 .ovp i{display:block;width:calc(3.1*var(--u));height:calc(3.1*var(--u));border-radius:50%;border:calc(.25*var(--u)) solid var(--c);opacity:.5;box-sizing:border-box}
-.ovp i.on{opacity:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),var(--c);box-shadow:0 0 calc(1*var(--u)) -calc(.2*var(--u)) var(--c)}
+.ovp i.on{opacity:1;background:radial-gradient(circle,rgba(255,255,255,0) 0 63%,rgba(255,255,255,.34) 64.5% 67%,rgba(255,255,255,0) 68.5%),linear-gradient(155deg,var(--h),var(--m) 48%,var(--d));border-color:var(--d);box-shadow:inset 0 calc(.1*var(--u)) calc(.1*var(--u)) rgba(255,255,255,.4)}
 .ovp i.sealed{opacity:.25;border-style:dashed}
 .ovg.v{--c:var(--vol)} .ovg.v .ovp{display:grid;grid-template-columns:repeat(5,auto);gap:calc(.5*var(--u))} .ovg.v .ovp i{width:calc(3.3*var(--u));height:calc(3.3*var(--u))}
 
@@ -892,12 +894,11 @@ body.ovmode>*:not(#ov){display:none!important}
   .nz-mini .compact .crow[data-tk="noise"] .tstep{grid-area:step;grid-template-columns:1fr 1fr;grid-template-rows:1fr;width:112px;height:40px;min-height:40px}
   .nz-mini .compact .crow[data-tk="noise"] .tstep button{font-size:20px}
   .nz-mini .compact .crow[data-tk="noise"] .tstep button:first-child{order:0} .nz-mini .compact .crow[data-tk="noise"] .tstep button+button{border-bottom:0;border-left:1px solid var(--line)}
-  .compact #ctrl{align-self:center;grid-template-areas:"turn turn" "end end" "die undo" "keys keys"!important;grid-template-columns:72px minmax(0,1fr)!important;gap:12px}
+  .compact #ctrl{align-self:center;grid-template-areas:"turn turn" "end end" "die undo" "keys keys"!important;grid-template-columns:auto minmax(0,1fr)!important;gap:12px}
   .compact #turnline{display:block!important;grid-area:turn;font-size:22px;text-align:center;white-space:normal}
   .compact #turnline small{display:block;margin:0 0 2px;font-size:13px}
   .compact #endturn{min-height:64px;font-size:18px;border-radius:14px}
   .compact #undo{min-height:60px;font-size:15px;border-radius:14px}
-  .compact .die{width:72px;height:60px;font-size:36px;border-radius:14px}
   .keys .compact #keylegend{display:block;grid-area:keys;margin-top:8px;padding-top:14px;border-top:1px solid var(--line-soft)}
   .keyhelp table{margin:0 auto} .compact #keylegend p{justify-content:center}
   .view-focus #keylegend .ks{display:none}
@@ -914,6 +915,17 @@ body.ovmode>*:not(#ov){display:none!important}
   .view-equal.compact .limtog .lt-pre{display:none}
 }
 @media (max-width:384px){ .view-focus.compact .phead .chip.role{display:none} }   /* 幅の狭いスマホでは「先攻」を隠して、LIMITED が右に切れないように */
+/* サイコロのボタンを大きく。見た目の外側も少し押せる（左は画面の端まで） */
+@media (max-width:999px){ .wrap.compact{margin-inline:-12px;padding-inline:12px} }   /* 外側の余白でも押した位置を受け取れるように */
+.die{position:relative}
+.die::after{content:'';position:absolute;inset:-8px -4px -8px -12px}
+.compact .die{width:58px;height:58px;border-radius:14px;box-shadow:inset 0 -5px 0 #cfc6b0,0 2px 8px rgba(0,0,0,.35)}
+.compact .die .dgo{font-size:19px} .compact .die .dvals{font-size:19px} .compact .die .dvals.many{font-size:15px}
+.compact #endturn,.compact #undo{min-height:58px}
+.compact #endturn{font-size:16px}
+@media (max-width:999px) and (max-height:620px){ .compact .die{width:50px;height:50px} .compact #endturn,.compact #undo{min-height:50px} .compact .die .dgo{font-size:17px} }
+@media (orientation:landscape) and (max-height:540px){ .compact .die{width:46px;height:46px;border-radius:11px} .compact #ctrl .btn{min-height:46px} .compact .die .dgo{font-size:16px} .die::after{inset:-6px -3px -4px -10px} }
+@media (min-width:1000px) and (min-height:600px){ .compact .die{width:84px;height:84px;border-radius:18px} .compact .die .dgo{font-size:24px} .compact .die .dvals{font-size:26px} .compact .die .dvals.many{font-size:20px} .compact #undo{min-height:84px} .compact #endturn{font-size:18px} }
 </style>
 </head>
 <body>
@@ -1150,9 +1162,9 @@ const other = p => p === 'p1' ? 'p2' : 'p1';
 const coin = (c, edge, g, fs, y, fg = '#241a33') => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${edge}"/><circle cx="12" cy="12" r="10" fill="${c}"/><circle cx="12" cy="12" r="8.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/><text x="12" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${fg}" font-family="Shippori Mincho B1,Hiragino Mincho ProN,Yu Mincho,serif">${g}</text></svg>`;
 const IC = {
   lim: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l8.8 5.1v10.2L12 22.2l-8.8-5.1V6.9z" fill="#2a2140" stroke="var(--gold)" stroke-width="1.6"/><text x="12" y="14.6" text-anchor="middle" font-size="7.6" font-weight="700" fill="var(--gold)" font-family="Zen Kaku Gothic New,system-ui,sans-serif" letter-spacing=".2">LTD</text></svg>',
-  vol: coin('#fcd233', '#c9a21c', 'VOL', 6.3, 14.2),
+  vol: coin('#dfb450', '#a87a22', 'VOL', 6.3, 14.2),
   noise: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="#2c2942" stroke="var(--noise)" stroke-width="1.6"/><path d="M8 7l8 8M8 11l7 7M11 6l5 5" stroke="var(--noise)" stroke-width="1.3" stroke-linecap="round"/></svg>',
-  a: coin('#e59a9f', '#b86a72', 'α', 13.5, 16.6), b: coin('#93c7dc', '#5f98b0', 'β', 13.5, 16.6), o: coin('#786b97', '#4f456b', 'Ω', 12.5, 16.4, '#fff'),
+  a: coin('#d98c94', '#a1505e', 'α', 13.5, 16.6), b: coin('#86b8cc', '#467d96', 'β', 13.5, 16.6), o: coin('#7b6da1', '#4f436f', 'Ω', 12.5, 16.4, '#fff'),
 };
 const canEdit = p => mode !== 'online' || seat === p || (!!(S && S.game && S.game.oe) && (seat === 'p1' || seat === 'p2'));
 const canCap = () => !(mode === 'online' && seat === 'watch');
@@ -2814,7 +2826,7 @@ $('capsheet-x').onclick = () => { $('capsheet').hidden = true; };
 $('capsheet').addEventListener('click', e => { if (e.target === $('capsheet')) $('capsheet').hidden = true; });
 // サイコロを押すと、まず振る個数を選ぶメニューを出す（選ぶとすぐ振る。スワイプ設定時ははじく画面へ）
 function closeDiceMenu(){ const m = $('dicemenu'); if (m) m.remove(); }
-// サイコロ：タップで前回と同じ個数をすぐ振る。長押し（0.45秒）で個数を選ぶメニュー
+// サイコロ：タップで前回と同じ個数をすぐ振る。長押し（0.55秒）で個数を選ぶメニュー
 function rollNow(){ openDicePicker(); }   // サイコロは常に画面に出して、指ではじいて投げる
 function openDiceMenu(){
   if (mode === 'online' && seat === 'watch'){ toast('観戦中は操作できません'); return; }
@@ -2830,12 +2842,28 @@ function openDiceMenu(){
   };
 }
 let dieHoldT = null, dieHeld = false;
-$('die').addEventListener('pointerdown', () => { dieHeld = false; clearTimeout(dieHoldT); dieHoldT = setTimeout(() => { dieHeld = true; closeDiceMenu(); openDiceMenu(); }, 450); });
-['pointerup','pointerleave','pointercancel'].forEach(t => $('die').addEventListener(t, () => clearTimeout(dieHoldT)));
+// 指を離した時点で反応させる（少し指がずれるとブラウザがクリックを出さず、押しても反応しないことがあったため）。ボタンの外側28pxまでは押したとみなす
+let dieDown = null, dieActed = 0;
+$('die').addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  dieHeld = false; dieDown = e.pointerId; try { $('die').setPointerCapture(e.pointerId); } catch(x){}
+  clearTimeout(dieHoldT); dieHoldT = setTimeout(() => { dieHeld = true; closeDiceMenu(); openDiceMenu(); }, 550);
+});
+$('die').addEventListener('pointerup', e => {
+  clearTimeout(dieHoldT); if (dieDown !== e.pointerId) return; dieDown = null;
+  const r = $('die').getBoundingClientRect(), m = 28;
+  if (dieHeld || e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) return;
+  dieActed = performance.now(); ignoreClickUntil = Math.max(ignoreClickUntil, performance.now() + 350); dieTap();
+});
+$('die').addEventListener('pointercancel', () => { clearTimeout(dieHoldT); dieDown = null; });
 $('die').addEventListener('contextmenu', e => e.preventDefault());   // 長押しでブラウザのメニューが出ないように
 $('die').onclick = e => {
   e.stopPropagation();
   if (dieHeld){ dieHeld = false; return; }   // 長押しのあとのクリックは無視（メニューを開いたまま）
+  if (performance.now() - dieActed < 700) return;   // 指を離したときに反応済み
+  dieTap();
+};
+function dieTap(){
   if ($('dicemenu')){ closeDiceMenu(); return; }
   if (mode === 'online' && seat === 'watch'){ toast('観戦中は操作できません'); return; }
   rollNow();
