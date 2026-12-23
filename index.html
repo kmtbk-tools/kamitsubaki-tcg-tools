@@ -986,7 +986,7 @@ body.ovmode>*:not(#ov){display:none!important}
 :root{--btn-line:#756e94;--btn-bg:#262040}   /* 押せる所の枠：背景との差を3倍以上に */
 /* ＋−は1つずつの独立したボタンに。見た目の外側2pxまで押せる（行の高さいっぱい） */
 .compact .crow .tstep{border:0;border-radius:0;overflow:visible;background:none}
-.compact .crow .tstep button,.compact .crow .tstep button+button{border:2px solid transparent;border-radius:12px;background:var(--btn-bg) padding-box;box-shadow:inset 0 0 0 1px var(--btn-line);display:grid;place-items:center;line-height:1}
+.compact .crow .tstep button,.compact .crow .tstep button+button{border:2px solid transparent!important;border-radius:12px;background:var(--btn-bg) padding-box;box-shadow:inset 0 0 0 1px var(--btn-line);display:grid;place-items:center;line-height:1}
 .compact .crow .tstep button:active,.compact .crow .tstep button.press{background:#433b63 padding-box}
 .step{border-color:var(--btn-line)} .step button+button{border-left-color:var(--btn-line)}
 .iconbtn,.btn:not(.primary):not(.danger):not(.slip){border-color:var(--btn-line)}
@@ -1011,7 +1011,6 @@ body.ovmode>*:not(#ov){display:none!important}
 @media (max-width:999px) and (min-height:600px){
   .view-focus.compact #panel-bottom .tstep{height:calc(100% + 12px);margin-block:-6px}
   .nz-mini .view-focus.compact #panel-bottom .crow[data-tk="noise"] .tstep{height:76px;min-height:0}
-  .view-focus.compact #panel-bottom .tstep button+button{border-bottom:2px solid transparent}
 }
 @media (max-width:999px) and (min-height:600px) and (max-height:680px){ .nz-mini .view-focus.compact #panel-bottom .crow[data-tk="noise"] .tstep{height:70px} }
 /* 2人の画面（縦のスマホ）：行のすき間をなくして＋−を行の高さいっぱいに。1台のときは上の帯を出さず、設定は中央の列へ */
