@@ -958,7 +958,16 @@ body.ovmode>*:not(#ov){display:none!important}
 @media (min-width:700px){.modecard{padding:14px 10px}.mc-t{font-size:17px}.mc-d{font-size:13px}}
 /* 1人で使う：ターンのボタンは2行（下に「自分の番・3ターン目」）。相手の番は金色にしない */
 #endturn .tsub{display:block;font-family:var(--f-body);font-size:12px;font-weight:500;line-height:1.2;margin-top:2px;opacity:.85}
-#endturn .tmain{display:block;line-height:1.2}
+#endturn .tmain,#undo .tmain{display:block;line-height:1.2}
+/* 押し間違いかもしれない大きな変化：戻すボタンに内容を出す */
+#undo .tsub{display:block;font-size:11.5px;font-weight:700;line-height:1.2;margin-top:3px;white-space:nowrap}
+#undo.slip,.compact #undo.slip{border-color:var(--gold);background:#3a2f17;color:#f3dfae;padding-inline:2px!important;animation:slipin .45s ease-out}
+@keyframes slipin{0%{transform:scale(1)}35%{transform:scale(1.1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#undo.slip,.compact #undo.slip{animation:none}}
+/* 簡潔表示のお知らせは、一番下の行の＋−に重ならない高さで画面の下端に。お知らせの上からも下のボタンを押せる */
+.toast{pointer-events:none} .toast .tbtn{pointer-events:auto}
+.compact-body .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 2px);padding:5px 12px;font-size:12.5px;line-height:1.4;max-width:calc(100% - 12px)}
+@media (orientation:landscape) and (max-height:540px){ .compact-body .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 1px);padding:1px 12px;font-size:11.5px} }
 .solo #endturn.opp{background:var(--bg2);border-color:var(--gold);color:var(--fg)}
 #nextgame2{display:none}   /* 横向きのスマホは上の帯を出さないので、操作の列に置く */
 @media (orientation:landscape) and (max-height:540px){
@@ -1413,6 +1422,7 @@ function undoOnline(){
   capMode.clear(); toast(undoText(items));
 }
 function undo(){
+  slip = null;
   if (mode === 'online'){ undoOnline(); return; }
   if (mode !== 'offline') return;
   if (!hist.length){ toast('戻せる操作がありません'); return; }
@@ -1431,6 +1441,7 @@ function undo(){
   persist(); render(); toast(undoText(items));
 }
 function patch(k, o){
+  slip = null;   // 次の操作をしたら、押し間違いの知らせは消す
   snapshot();
   if (mode === 'online' && seat === 'watch' && !(role === 'host' && k === 'game')){ toast('観戦中は操作できません'); return; }   // ホストは観戦中でも先攻・後攻やリセットなど進行は操作できる
   if (mode === 'online' && role === 'guest' && !(conn && conn.open)){ toast('接続されていません。再接続を待ってください'); return; }
@@ -1827,10 +1838,10 @@ function resetMatch(btn){
     return;
   }
   doReset();
-  if (isSolo()) toast('次の試合です。間違えたときは「戻す」で前の試合に戻れます');
+  if (isSolo()) toast('次の試合です（「戻す」で前の試合に戻れます）');
 }
 function doReset(){
-  snapshot();
+  snapshot(); slip = null;
   const d = defaults();
   for (const p of ['p1','p2']){ d[p].name = S[p].name; Object.assign(S[p], d[p]); }
   const oe = !!S.game.oe; Object.assign(S.game, d.game); S.game.oe = oe;
@@ -2484,6 +2495,9 @@ function render(){
   const oppTurn = !!g.first && mode === 'online' && seat !== g.active;
   $('endturn').disabled = oppTurn;
   $('undo').hidden = mode === 'online' && seat !== 'p1' && seat !== 'p2'; $('undo').disabled = mode === 'online' ? !onHist.length : !hist.length;
+  const un = $('undo'), slipOn = !!slip && !un.disabled;
+  setBtnLabel(un, slipOn ? `<span class="tmain">↶ 戻す</span><span class="tsub">${slip}</span>` : '↶ 戻す'); un.classList.toggle('slip', slipOn); if (!slipOn) un.style.minWidth = '';
+  un.setAttribute('aria-label', slipOn ? `直前の操作を戻す（${slip}）` : '直前の操作を戻す');
   $('compactbtn2').textContent = compact ? '詳細' : '簡潔';
   const sOpp = isSolo() && !!g.first && g.active === 'p2', tn = Math.ceil((g.turn || 1) / 2);
   setBtnLabel($('endturn'), !g.first ? '先攻・後攻' : oppTurn ? '相手の手番' : isSolo() ? `<span class="tmain">${sOpp ? '相手' : '自分'}のターン終了</span><span class="tsub">いま${sOpp ? '相手' : '自分'}の番・${tn}ターン目</span>` : 'ターン終了');
@@ -2685,8 +2699,8 @@ document.addEventListener('pointerdown', e => {
 }, {passive: true});
 function inviteURL(){ const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', roomCode || ''); return u.toString(); }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+let toastT, toastCap = false;   // toastCap：上限の案内を出している間（終わったらすぐ消すため）
+function toast(msg){ const t = $('toast'); toastCap = false; t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 function toastAction(msg, label, fn){
   const t = $('toast'); t.textContent = msg + ' ';
   const b = document.createElement('button'); b.className = 'tbtn'; b.textContent = label;
@@ -2747,14 +2761,25 @@ document.addEventListener('pointerup', e => {
   const s = endSlide(e.pointerId); if (!s || !s.on) return;
   slideGuard = performance.now() + 400; slideBox = s.box;   // なぞったあとに届くクリックは無視
   popVals = null; render();               // 見た目を元に戻してから確定（増減の動きは下で1回だけ）
-  if (s.far) setVal(s.p, s.k, s.v); else if (s.pip) tapPip(s.p, s.k, +s.pip.dataset.v, s.box);
+  if (s.far) pipSet(s.p, s.k, s.v); else if (s.pip) tapPip(s.p, s.k, +s.pip.dataset.v, s.box);
 });
 document.addEventListener('pointercancel', e => { const s = endSlide(e.pointerId); if (s && s.on) render(); });
 // なぞっている間はブラウザのスクロール・フリック処理を止める（直後のタップが無視されるのを防ぐ）
 ['touchmove','touchend'].forEach(t => $('board').addEventListener(t, e => { if (e.cancelable && ([...slides.values()].some(s => s.on && s.box.contains(e.target)) || (t === 'touchend' && performance.now() < slideGuard && slideBox && slideBox.contains(e.target)))) e.preventDefault(); }, {passive: false}));   // もう1人が同時に押したボタンは止めない
 function tapPip(p, k, v, el){
   if (noPMActive() && el.closest('.player').id === 'panel-bottom' && v === (S[p][k] || 0)) adjust(p, k, -1);   // ＋−を隠しているときは、一番上の丸をもう一度で1つ減らす
-  else setVal(p, k, v);
+  else pipSet(p, k, v);
+}
+// 丸の操作で数が大きく変わったら（押し間違いかもしれないので）、「戻す」ボタンに「VOL 7→2」と出して目立たせる。魔力は2個までの支払いが普通なので3以上減ったときだけ
+const SHORT = {vol:'VOL ', noise:'ノイズ', a:'α ', b:'β ', o:'Ω '};
+let slip = null, slipT = null;
+function pipSet(p, k, v){
+  const from = S[p][k] || 0; setVal(p, k, v);
+  const to = S[p][k] || 0, d = to - from;
+  if (!(d <= (k === 'vol' ? -2 : -3) || (k === 'vol' && d >= 4))) return;
+  slip = `${SHORT[k]}${from}→${to}`; clearTimeout(slipT); slipT = setTimeout(() => { slip = null; render(); }, 6000);
+  const u = $('undo'); if (!u.classList.contains('slip')) u.style.minWidth = u.offsetWidth + 'px';   // 幅を変えない
+  u.classList.remove('slip'); void u.offsetWidth; render();
 }
 
 // ---------- events ----------
@@ -2779,7 +2804,7 @@ document.addEventListener('click', e => {
   if (b.dataset.capt){
     if (!canCap()){ toast('観戦中は操作できません'); return; }
     const key = b.closest('.player').dataset.p + ':' + b.dataset.capt;
-    if (capMode.has(key)) capMode.delete(key); else { capMode.add(key); toast('上限の変更モード。もう一度アイコンを押すと戻ります'); }
+    if (capMode.has(key)){ capMode.delete(key); if (toastCap) $('toast').hidden = true; } else { capMode.add(key); toast('上限を変更中（もう一度マークで終わり）'); toastCap = true; }
     render(); return;
   }
   if (b.dataset.limtog){
@@ -3063,7 +3088,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', pinSoon);
 document.addEventListener('focusout', () => setTimeout(pinTop, 100));
 
 // ---------- boot ----------
-setBtnLabel($('undo'), '↶ 戻す'); setBtnLabel($('reset3'), '対戦をリセット'); setBtnLabel($('reset'), '対戦をリセット');
+setBtnLabel($('reset3'), '対戦をリセット'); setBtnLabel($('reset'), '対戦をリセット');
 buildPanel($('panel-top')); buildPanel($('panel-bottom'));
 $('flip').checked = store.get('kt-flip') !== '0';
 $('follow').checked = store.get('kt-follow') !== '0';
