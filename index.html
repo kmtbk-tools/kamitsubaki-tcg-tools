@@ -626,7 +626,6 @@ details>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:
 .compact .diewrap{grid-area:die;align-self:center}
 .dicen{position:absolute;right:-7px;top:-7px;min-width:22px;height:20px;padding:0 4px;border-radius:10px;border:1px solid var(--line);background:#2a2140;color:var(--muted);font-size:11px;font-weight:700;line-height:18px;z-index:1}
 .dicen.multi{background:var(--gold);color:#1a1408;border-color:var(--gold)}
-.die .dgo{font-family:var(--f-body);font-size:15px;font-weight:700;letter-spacing:.02em;color:#3d3552}
 .die .dvals{font-size:13px;line-height:1.05;letter-spacing:.04em;padding:0 3px;word-break:break-all;font-family:var(--f-num)}
 .die .dvals.many{font-size:10.5px;letter-spacing:0;padding:0 2px}
 .dstage.picking .dmover{cursor:grab;touch-action:none}
@@ -920,12 +919,12 @@ body.ovmode>*:not(#ov){display:none!important}
 .die{position:relative}
 .die::after{content:'';position:absolute;inset:-8px -4px -8px -12px}
 .compact .die{width:58px;height:58px;border-radius:14px;box-shadow:inset 0 -5px 0 #cfc6b0,0 2px 8px rgba(0,0,0,.35)}
-.compact .die .dgo{font-size:19px} .compact .die .dvals{font-size:19px} .compact .die .dvals.many{font-size:15px}
+
 .compact #endturn,.compact #undo{min-height:58px}
 .compact #endturn{font-size:16px}
-@media (max-width:999px) and (max-height:620px){ .compact .die{width:50px;height:50px} .compact #endturn,.compact #undo{min-height:50px} .compact .die .dgo{font-size:17px} }
-@media (orientation:landscape) and (max-height:540px){ .compact .die{width:46px;height:46px;border-radius:11px} .compact #ctrl .btn{min-height:46px} .compact .die .dgo{font-size:16px} .die::after{inset:-6px -3px -4px -10px} }
-@media (min-width:1000px) and (min-height:600px){ .compact .die{width:84px;height:84px;border-radius:18px} .compact .die .dgo{font-size:24px} .compact .die .dvals{font-size:26px} .compact .die .dvals.many{font-size:20px} .compact #undo{min-height:84px} .compact #endturn{font-size:18px} }
+@media (max-width:999px) and (max-height:620px){ .compact .die{width:50px;height:50px} .compact #endturn,.compact #undo{min-height:50px} }
+@media (orientation:landscape) and (max-height:540px){ .compact .die{width:46px;height:46px;border-radius:11px} .compact #ctrl .btn{min-height:46px} .die::after{inset:-6px -3px -4px -10px} }
+@media (min-width:1000px) and (min-height:600px){ .compact .die{width:84px;height:84px;border-radius:18px} .compact #undo{min-height:84px} .compact #endturn{font-size:18px} }
 /* はじく画面では、どこを触ってもブラウザのスクロール扱いにしない（サイコロ以外の所からはじくと、途中で操作が打ち切られて投げられなかったため） */
 .dstage.picking,.dstage.picking *{touch-action:none}
 /* サイコロの個数を選ぶボタン：横幅いっぱいに5つ、数字を大きく */
@@ -939,6 +938,17 @@ body.ovmode>*:not(#ov){display:none!important}
 .dicemenu button.hot{background:#3a3260;color:#fff}
 @media (max-height:620px){ .dcount button{height:52px;line-height:50px} .dpick small{display:none} }
 @media (max-height:500px){ .dcount{width:min(320px,100%);margin:0;flex:0 0 auto} .dcount button{height:46px;line-height:44px} .dcount button b{font-size:24px} }
+/* サイコロのボタン：下の帯に次に振る個数（--dw=ボタンの大きさ） */
+.die,.compact .die{border-radius:14px;--dw:58px;width:var(--dw);height:var(--dw);display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;overflow:visible;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.die .dtop{display:grid;place-items:center;width:100%;height:100%;min-height:0;font-size:calc(var(--dw)*.3)}
+.die .pips{width:auto;height:88%;aspect-ratio:1}
+.die .dicon{height:92%;aspect-ratio:1}
+.die .dvals,.compact .die .dvals{font-size:calc(var(--dw)*.3);font-weight:800;letter-spacing:.02em;line-height:1;padding:0 2px} .die .dvals.many,.compact .die .dvals.many{font-size:calc(var(--dw)*.245);letter-spacing:0;line-height:1.02}
+.die .dnum{width:100%;padding:calc(var(--dw)*.045) 0 calc(var(--dw)*.06);border-radius:0 0 14px 14px;background:#3b3454;color:#f4f0fb;font-family:var(--f-body);font-size:calc(var(--dw)*.215);font-weight:700;line-height:1.1;letter-spacing:0;text-align:center;white-space:nowrap}
+.die .dnum.multi{background:var(--gold);color:#1a1408}
+@media (max-width:999px) and (max-height:620px){ .compact .die{--dw:50px} }
+@media (orientation:landscape) and (max-height:540px){ .compact .die{--dw:46px;border-radius:11px} .compact .die .dnum{border-radius:0 0 11px 11px} }
+@media (min-width:1000px) and (min-height:600px){ .compact .die{--dw:84px;border-radius:18px} .compact .die .dnum{border-radius:0 0 18px 18px} }
 </style>
 </head>
 <body>
@@ -1114,7 +1124,7 @@ body.ovmode>*:not(#ov){display:none!important}
       </div>
       <label class="check" id="artistwrap"><input type="checkbox" id="artist"> <span class="long">手札からArtistを出した（1ターン1枚）</span><span class="short">Artist済</span></label>
       <div class="ctrlrow">
-        <span class="diewrap"><button class="die" id="die" aria-label="サイコロを振る"><span class="dgo">振る</span></button></span>
+        <span class="diewrap"><button class="die" id="die" aria-label="サイコロを振る"></button></span>
         <div class="judge" id="judge"><span>・4以上</span><span>・偶数／奇数</span><span class="by">タップで振る・長押しで個数</span></div>
         <button class="btn primary" id="endturn">ターン終了</button>
         <button class="btn" id="undo" aria-label="直前の操作を戻す">↶ 戻す</button>
@@ -2033,6 +2043,7 @@ function markFp(on){ for (let i = 0; i < MAXD; i++){ const m = dEl('.dmover', i)
 function setDiceN(n){
   diceN = Math.min(MAXD, Math.max(1, n)); store.set('kt-dicen', String(diceN));
   if (diceStage) diceStage.querySelectorAll('[data-dn]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.dn === diceN)));
+  if (!shuffleTimer) paintDie(dieFace(S.game.dice));   // ボタンの個数もすぐ変える
 }
 // 結果を閉じたとき、オンラインでは相手の画面の結果も閉じる（閉じたサイコロの番号を共有）
 function closeDiceByUser(){
@@ -2056,22 +2067,29 @@ function closeDice(){
   stopShuffle();
 }
 // サイコロボタンの表示（複数のときは出目を並べる）
+const DIEICON = `<svg class="dicon" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2a2342" stroke-width="2.4" stroke-linejoin="round"><path d="M24 4 42 13.5 24 23 6 13.5Z" fill="#fffdf6"/><path d="M6 13.5 24 23V44L6 34Z" fill="#e6dfcd"/><path d="M42 13.5 24 23V44L42 34Z" fill="#cfc6b0"/></g><ellipse cx="24" cy="13.5" rx="4" ry="2.3" fill="#c8344f"/><g fill="#2a2342"><ellipse cx="11.5" cy="22.5" rx="1.9" ry="2.6"/><ellipse cx="18.5" cy="34.5" rx="1.9" ry="2.6"/><ellipse cx="37" cy="22" rx="1.9" ry="2.6"/><ellipse cx="33" cy="28.8" rx="1.9" ry="2.6"/><ellipse cx="29" cy="35.5" rx="1.9" ry="2.6"/></g></svg>`;
+// サイコロのボタン：上に出目（まだならサイコロの絵）、下の帯に「次に押すと何個振るか」。帯はボタンの一部で、別に押せる場所ではない
+function paintDie(face){
+  const w = mode === 'online' && seat === 'watch', el = $('die');
+  el.innerHTML = `<span class="dtop">${face}</span>` + (w ? '' : `<span class="dnum${diceN > 1 ? ' multi' : ''}">${diceN}個振る</span>`);
+  el.setAttribute('aria-label', w ? 'サイコロ' : `サイコロを${diceN}個振る（長押しで個数を選ぶ）`);
+}
 function dieFace(d){
-  if (!d || d.k === 'fp') return '<span class="dgo">振る</span>';   // まだ振っていない・先攻決めのあとは「振る」と表示（「–」ではサイコロのボタンだと分かりにくかったため）
+  if (!d || d.k === 'fp') return DIEICON;   // まだ振っていない・先攻決めのあとはサイコロの絵（出目と間違えないように斜めから見た形）
   const vs = d.vs && d.vs.length ? d.vs : [d.v];
-  return vs.length === 1 ? pipSVG(vs[0]) : `<span class="dvals${vs.length > 3 ? ' many' : ''}">${vs.join(' ')}</span>`;
+  return vs.length === 1 ? pipSVG(vs[0]) : `<span class="dvals${vs.length > 3 ? ' many' : ''}">${vs.length > 4 ? vs.slice(0, 3).join(' ') + '<br>' + vs.slice(3).join(' ') : vs.join(' ')}</span>`;
 }
 // 転がっている間は、後ろのサイコロボタンの目をランダムに切り替えて結果を隠す
 let shuffleTimer = null;
 function startShuffle(){
   stopShuffle(false);
   let cur = 0;
-  const tick = () => { let n; do { n = d6(); } while (n === cur); cur = n; $('die').innerHTML = pipSVG(n); };
+  const tick = () => { let n; do { n = d6(); } while (n === cur); cur = n; paintDie(pipSVG(n)); };
   tick(); shuffleTimer = setInterval(tick, 110);
 }
 function stopShuffle(show = true){
   if (shuffleTimer){ clearInterval(shuffleTimer); shuffleTimer = null; }
-  if (show) $('die').innerHTML = dieFace(S.game.dice);
+  if (show) paintDie(dieFace(S.game.dice));
 }
 // 投げる前の置き場所
 function placePick(){
@@ -2444,7 +2462,7 @@ function render(){
   // 相手が結果を閉じたら、こちらの表示も閉じる
   if (d && g.dcl === d.n && diceStage && !diceStage.hidden && !diceStage.classList.contains('picking') && shownDie === d.n) closeDice();
   if (diceStage && !diceStage.hidden && !diceStage.classList.contains('picking') && diceArmedFor !== shownDie){ diceArmedFor = shownDie; armDiceAuto(); }
-  if (!shuffleTimer) die.innerHTML = dieFace(d);
+  if (!shuffleTimer) paintDie(dieFace(d));
   const js = $('judge').children, dv = d ? (d.vs && d.vs.length ? d.vs : [d.v]) : [];
   if (dv.length > 1 && d.k !== 'fp'){
     const c4 = dv.filter(v => v >= 4).length, ce = dv.filter(v => v % 2 === 0).length;
