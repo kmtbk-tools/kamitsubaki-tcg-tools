@@ -949,6 +949,27 @@ body.ovmode>*:not(#ov){display:none!important}
 @media (max-width:999px) and (max-height:620px){ .compact .die{--dw:50px} }
 @media (orientation:landscape) and (max-height:540px){ .compact .die{--dw:46px;border-radius:11px} .compact .die .dnum{border-radius:0 0 11px 11px} }
 @media (min-width:1000px) and (min-height:600px){ .compact .die{--dw:84px;border-radius:18px} .compact .die .dnum{border-radius:0 0 18px 18px} }
+/* 遊び方の3つのカード */
+.modecards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.modecard{align-items:center;text-align:center;gap:3px;padding:10px 4px}
+.mc-t{font-size:15px;white-space:nowrap} .mc-d{font-size:11.5px;line-height:1.35}
+#modedesc{margin:8px 0 0}
+@media (max-width:360px){.mc-t{font-size:13.5px}}
+@media (min-width:700px){.modecard{padding:14px 10px}.mc-t{font-size:17px}.mc-d{font-size:13px}}
+/* 1人で使う：ターンのボタンは2行（下に「自分の番・3ターン目」）。相手の番は金色にしない */
+#endturn .tsub{display:block;font-family:var(--f-body);font-size:12px;font-weight:500;line-height:1.2;margin-top:2px;opacity:.85}
+#endturn .tmain{display:block;line-height:1.2}
+.solo #endturn.opp{background:var(--bg2);border-color:var(--gold);color:var(--fg)}
+#nextgame2{display:none}   /* 横向きのスマホは上の帯を出さないので、操作の列に置く */
+@media (orientation:landscape) and (max-height:540px){
+  .solo.compact #ctrl{grid-template-areas:"die end undo nx set cmp"!important;grid-template-columns:auto minmax(0,1fr) auto auto auto auto!important}
+  .solo.compact #nextgame2{display:block;grid-area:nx;white-space:nowrap}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:640px){ .solo.compact #ctrl .btn{padding-inline:8px;font-size:13px} .solo.compact #endturn .tmain{font-size:14px} .solo.compact #endturn .tsub{font-size:11px} }
+#nextgame.armed,#nextgame2.armed{background:#7a2233;border-color:#c9556a;color:#fff}
+.solo #netpill{display:none}
+@media (max-width:392px){.solo .brand h1{font-size:15px}}
+@media (max-width:360px){.solo .brand h1{display:none}}
 </style>
 </head>
 <body>
@@ -957,6 +978,7 @@ body.ovmode>*:not(#ov){display:none!important}
     <div class="brand"><span class="unof" title="非公式のファンメイドツール">非公式</span><h1><span class="t-pre">神椿TCG </span>tokenカウンター</h1><small>Unofficial fan tool</small></div>
     <div class="topr">
       <span class="pill" id="netpill"><span class="dot"></span>オフライン</span>
+      <button class="iconbtn" id="nextgame" data-label="次の試合" data-armed="もう一度" title="VOLや魔力を0に戻して次の試合へ（2回押し）" hidden>次の試合</button>
       <button class="iconbtn" id="compactbtn" title="表示を切り替え">詳細</button>
       <button class="iconbtn" id="setbtn" aria-expanded="false" aria-controls="settings" aria-label="設定・共有">設定<span class="t-share">・共有</span></button>
     </div>
@@ -976,17 +998,23 @@ body.ovmode>*:not(#ov){display:none!important}
       <h2 class="sh">遊び方を選ぶ</h2>
       <p class="firstlead" id="firstlead" hidden>ようこそ！まず遊び方を選んでください。くわしい使い方は「配信・ヘルプ」タブにあります。</p>
       <div class="modecards" role="radiogroup" aria-label="遊び方">
-        <button class="modecard" id="m-off" role="radio" aria-checked="true">
-          <svg class="mc-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="6" width="18" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="2.5" r="2" fill="currentColor"/><circle cx="20" cy="37.5" r="2" fill="currentColor"/><path d="M15 15h10M15 20h10M15 25h10" stroke="currentColor" stroke-width="1.6" opacity=".6"/></svg>
-          <span class="mc-t">1台で遊ぶ</span>
-          <span class="mc-d">この端末を2人で使います。テーブルに置いて向かい合わせで。</span>
+        <button class="modecard" id="m-solo" role="radio" aria-checked="false" aria-describedby="modedesc">
+          <svg class="mc-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 11h10M15 16h10M15 21h10" stroke="currentColor" stroke-width="1.6" opacity=".6"/><circle cx="20" cy="35.5" r="2.6" fill="currentColor"/></svg>
+          <span class="mc-t">1人で使う</span>
+          <span class="mc-d">自分の分だけ記録</span>
         </button>
-        <button class="modecard" id="m-on" role="radio" aria-checked="false">
+        <button class="modecard" id="m-off" role="radio" aria-checked="true" aria-describedby="modedesc">
+          <svg class="mc-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="8" width="18" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="3" r="2.6" fill="currentColor"/><circle cx="20" cy="37" r="2.6" fill="currentColor"/><path d="M15 15h10M15 20h10M15 25h10" stroke="currentColor" stroke-width="1.6" opacity=".6"/></svg>
+          <span class="mc-t">1台で遊ぶ</span>
+          <span class="mc-d">2人で向かい合う</span>
+        </button>
+        <button class="modecard" id="m-on" role="radio" aria-checked="false" aria-describedby="modedesc">
           <svg class="mc-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="13" height="22" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="24" y="9" width="13" height="22" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 17c2-2 4-2 6 0M17 23c2 2 4 2 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span class="mc-t">オンラインで遊ぶ</span>
-          <span class="mc-d">それぞれのスマホ・PCで開いて数値を同期します。ログイン不要。</span>
+          <span class="mc-t">オンライン</span>
+          <span class="mc-d">それぞれの端末で</span>
         </button>
       </div>
+      <p class="note" id="modedesc"></p>
     </div>
 
     <div class="sgroup" id="online" hidden>
@@ -1050,7 +1078,7 @@ body.ovmode>*:not(#ov){display:none!important}
     <div class="stab" data-tab="view" hidden>
     <div class="sgroup">
       <h2 class="sh">表示</h2>
-      <div class="srow"><span class="slabel">レイアウト</span>
+      <div class="srow" id="layoutrow"><span class="slabel">レイアウト</span>
         <div class="seg" role="group" aria-label="レイアウト"><button id="v-equal" aria-pressed="false">2人並べる</button><button id="v-focus" aria-pressed="true">自分だけ</button></div>
       </div>
       <div id="offopts" class="optlist">
@@ -1093,10 +1121,12 @@ body.ovmode>*:not(#ov){display:none!important}
         <details class="howto" id="howto">
       <summary>使い方（はじめての方へ）</summary>
       <dl>
+        <dt>1人で使う</dt>
+        <dd>相手が自分のトークンを使い、あなただけがこのツールを使う対戦向けです。画面はいつも自分のままで、ボタンが「自分のターン終了」「相手のターン終了」と交互に変わります（使わなくてもかまいません）。試合が終わったら、上の「次の試合」を2回押すと0に戻ります。</dd>
         <dt>1台で遊ぶ</dt>
-        <dd>下の「1台で遊ぶ」を選び、端末をテーブルに置いて向かい合わせで使います。丸をタップするか横になぞる、または −／＋ で数値を変え、手番が終わったら「ターン終了」。間違えたら「↶ 戻す」。</dd>
+        <dd>「1台で遊ぶ」を選び、端末をテーブルに置いて向かい合わせで使います。丸をタップするか横になぞる、または −／＋ で数値を変え、手番が終わったら「ターン終了」。間違えたら「↶ 戻す」。</dd>
         <dt>オンラインで遊ぶ</dt>
-        <dd>「オンラインで遊ぶ」→「対戦を作る」で4文字のコードが出ます。招待リンクかコードを相手に伝えてください（公開の投稿には書かず、DMなどで）。相手はリンクを開くか、コードを入力して参加します。相手が変えた数値は光って知らせます。自分の直前の操作は「↶ 戻す」で取り消せます。</dd>
+        <dd>「オンライン」→「対戦を作る」で4文字のコードが出ます。招待リンクかコードを相手に伝えてください（公開の投稿には書かず、DMなどで）。相手はリンクを開くか、コードを入力して参加します。相手が変えた数値は光って知らせます。自分の直前の操作は「↶ 戻す」で取り消せます。</dd>
         <dt>ホーム画面に追加</dt>
         <dd>iPhone（Safari）は共有ボタン →「ホーム画面に追加」、Android（Chrome）はメニュー →「ホーム画面に追加」。アプリのように開け、一度開けば電波がなくても起動できます。</dd>
         <dt>表示</dt>
@@ -1128,6 +1158,7 @@ body.ovmode>*:not(#ov){display:none!important}
         <div class="judge" id="judge"><span>・4以上</span><span>・偶数／奇数</span><span class="by">タップで振る・長押しで個数</span></div>
         <button class="btn primary" id="endturn">ターン終了</button>
         <button class="btn" id="undo" aria-label="直前の操作を戻す">↶ 戻す</button>
+        <button class="btn" id="nextgame2" data-label="次の試合" data-armed="もう一度" title="VOLや魔力を0に戻して次の試合へ（2回押し）">次の試合</button>
         <button class="btn" id="setbtn2">設定</button>
         <button class="btn" id="compactbtn2">詳細</button>
       </div>
@@ -1157,7 +1188,7 @@ body.ovmode>*:not(#ov){display:none!important}
     <div class="sheet-h"><b>先攻・後攻を決める</b><button class="btn" id="fpsheet-x">閉じる</button></div>
     <div class="row"><button class="btn primary" id="decide">サイコロで決める</button><span class="note">2人が1個ずつ振り、大きい目の人が選びます</span></div>
     <div class="row" id="fpchoose" hidden></div>
-    <div class="fpman"><span class="note">サイコロを使わずに決める（じゃんけん等で決めたとき）</span><div class="row" id="fpmanual"></div></div>
+    <div class="fpman" id="fpman"><span class="note">サイコロを使わずに決める（じゃんけん等で決めたとき）</span><div class="row" id="fpmanual"></div></div>
     <p class="note">決まったら、お互いに7枚引きます（先攻1ターン目はドローしません）。</p>
   </div>
 </div>
@@ -1307,8 +1338,10 @@ function forceRedial(why){
 }
 let bigP = 'p1';
 let viewMode = 'equal';
+let solo = store.get('kt-solo') === '1';   // 1人で使う（1台のうち、自分の分だけを記録する使い方）
+const isSolo = () => solo && mode === 'offline';
 const viewKey = () => mode === 'online' ? 'kt-view-on' : 'kt-view-off';
-function loadView(){ viewMode = store.get(viewKey()) || (mode === 'online' ? 'focus' : 'equal'); }
+function loadView(){ viewMode = isSolo() ? 'focus' : store.get(viewKey()) || (mode === 'online' ? 'focus' : 'equal'); }
 // VOLノイズは使う頻度が低いので、縦向きの簡潔表示では1行に小さくたたむ（初期設定）
 let noiseMini = store.get('kt-nzmini') !== '0';
 function setNoiseMini(v){ noiseMini = v; store.set('kt-nzmini', v ? '1' : '0'); render(); }
@@ -1388,7 +1421,7 @@ function undo(){
   const items = diffItems(A, S, true), g0 = A.game, g1 = S.game;
   if (last && last.m === '対戦をリセットしました') items.splice(0, items.length, 'リセットする前の状態');
   else if (g0.first !== g1.first) items.push(g1.first ? '先攻・後攻' : '先攻・後攻を未決定に');
-  else if ((g0.turn || 1) !== (g1.turn || 1)) items.push(`${pn(g1.active)} の番`);
+  else if ((g0.turn || 1) !== (g1.turn || 1)) items.push(`${turnOf(g1.active)}の番`);
   else if (g0.phase !== g1.phase) items.push(`${PH[g1.phase]}フェーズ`);
   else if (!items.length && (g0.dice && g0.dice.n) !== (g1.dice && g1.dice.n)) items.push('サイコロを振る前');
   const t = new Date(), ts = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
@@ -1432,12 +1465,12 @@ function setBtnLabel(btn, text){
   if (btn.dataset.cur === text) return; btn.dataset.cur = text;
   btn.innerHTML = `<span class="ln">${text}</span><span class="lf" aria-hidden="true">${text}</span>`;
 }
-function closeSettings(){ $('settings').hidden = true; $('setbtn').setAttribute('aria-expanded', 'false'); render(); }
+function closeSettings(){ $('settings').hidden = true; $('firstlead').hidden = true; $('setbtn').setAttribute('aria-expanded', 'false'); render(); }
 const TURN_KEYS = ['active','turn','phase','artist'];
 // 対面表示が実際に効いているか（マウス操作のPCで横並びのときは回転しない）
 const pcWide = matchMedia('(min-width:1000px) and (pointer:fine)');
 const flipOn = () => $('flip').checked && !pcWide.matches;
-const followOn = () => mode === 'offline' && $('follow').checked && viewMode === 'focus';
+const followOn = () => mode === 'offline' && !solo && $('follow').checked && viewMode === 'focus';
 const myTurn = () => mode !== 'online' || seat === S.game.active;
 const CID = (() => { let v = store.get('kt-cid'); if (!v){ v = Math.random().toString(36).slice(2, 12); store.set('kt-cid', v); } return v; })();
 let joinedOnce = false;
@@ -1672,7 +1705,8 @@ window.addEventListener('online', reconnectNow);
 window.addEventListener('pageshow', e => { if (e.persisted) reconnectNow(); });
 
 // ---------- game actions ----------
-const pn = p => S[p].name || (p === 'p1' ? 'プレイヤー1' : 'プレイヤー2');
+const turnOf = p => isSolo() ? (p === 'p1' ? '自分' : '相手') : pn(p) + ' ';   // 「自分の番」「プレイヤー1 の番」
+const pn = p => isSolo() && p === 'p2' ? '相手' : S[p].name || (p === 'p1' ? 'プレイヤー1' : 'プレイヤー2');
 function adjust(p, k, d){
   const s = S[p], v = s[k] || 0;
   if (d > 0 && k === 'vol' && s.noise > 0){
@@ -1718,7 +1752,7 @@ function endTurn(){
   if (!myTurn()){ toast('相手の手番です。ターン終了は手番のプレイヤーが押します'); return; }
   const g = S.game, nx = other(g.active);
   patch('game', {active: nx, turn: (g.turn || 1) + 1, phase: 'draw', artist: false});
-  addLog(`${pn(g.active)} ターン終了 → ${pn(nx)} の番`);
+  addLog(`${pn(g.active)} ターン終了 → ${turnOf(nx)}の番`);
   if (followOn()) bigP = nx;
   render();
 }
@@ -1784,6 +1818,7 @@ function resetMatch(btn){
   if (mode === 'online' && seat === 'watch' && role !== 'host'){ toast('観戦中は操作できません'); return; }
   if (!btn.classList.contains('armed')){
     btn.classList.add('armed'); setBtnLabel(btn, btn.dataset.armed);
+    if (btn.id === 'nextgame' || btn.id === 'nextgame2') toast('もう一度押すと、0に戻して次の試合へ');
     btn._t = setTimeout(() => { btn.classList.remove('armed'); setBtnLabel(btn, btn.dataset.label); }, 3000); return;
   }
   clearTimeout(btn._t); btn.classList.remove('armed'); setBtnLabel(btn, btn.dataset.label);
@@ -1792,6 +1827,7 @@ function resetMatch(btn){
     return;
   }
   doReset();
+  if (isSolo()) toast('次の試合です。間違えたときは「戻す」で前の試合に戻れます');
 }
 function doReset(){
   snapshot();
@@ -1883,11 +1919,11 @@ function updatePanel(el, p){
   const ro = !canEdit(p);
   nameEl.readOnly = ro || compact; el.classList.toggle('readonly', ro);
   q('ro').hidden = !ro;
-  q('role').textContent = roleLabel(p);
+  q('role').textContent = roleLabel(p); q('role').hidden = isSolo() && !g.first;
   q('me').hidden = !(mode === 'online' && seat === p);
-  q('swap').hidden = !(viewMode === 'focus' && (mode === 'offline' || seat === 'watch'));   // 自分だけ表示で、1台のときはプレイヤーを切り替えられる
+  q('swap').hidden = !(viewMode === 'focus' && ((mode === 'offline' && !solo) || seat === 'watch'));   // 自分だけ表示で、1台のときはプレイヤーを切り替えられる
   const isTurn = !!(g.first && g.active === p);
-  q('turnchip').hidden = !isTurn; el.classList.toggle('turn', isTurn);
+  q('turnchip').hidden = !isTurn || isSolo(); el.classList.toggle('turn', isTurn);
   q('turnchip').innerHTML = `手番<span class="tn">・${Math.ceil((g.turn || 1) / 2)}ターン目</span>`;
   const capTxt = k => (s[MOD[k]] || 0) ? `<small>/${capOf(p,k)}</small>` : '';
   q('voln').textContent = s.vol; q('noisen').innerHTML = s.noise + capTxt('noise');
@@ -1921,6 +1957,8 @@ function updatePanel(el, p){
   if (s.vol < 10) winHidden.delete(p);
   q('win').hidden = s.vol < 10 || winHidden.has(p);
   el.querySelector('[data-winundo]').hidden = !canEdit(p);
+  const wr = el.querySelector('[data-winreset]'); wr.dataset.label = isSolo() ? '次の試合へ' : 'リセットしてもう一戦'; wr.dataset.armed = isSolo() ? 'もう一度押す' : 'もう一度押すとリセット';
+  if (!wr.classList.contains('armed')) setBtnLabel(wr, wr.dataset.label);
   q('winhead').textContent = `${s.name} の勝利`; q('wintext').textContent = 'VOL 10 点獲得';
 }
 function updateMini(p){
@@ -2395,7 +2433,8 @@ function render(){
   app.classList.toggle('view-equal', viewMode === 'equal');
   app.classList.toggle('flip', flipOn());
   app.classList.toggle('compact', compact);
-  app.classList.toggle('m-off', mode === 'offline');
+  app.classList.toggle('m-off', mode === 'offline'); app.classList.toggle('solo', isSolo());
+  $('nextgame').hidden = !isSolo(); for (const x of [$('nextgame'), $('nextgame2')]) if (!x.classList.contains('armed')) setBtnLabel(x, x.dataset.label);
   app.classList.toggle('ctrl-flip', mode === 'offline' && viewMode === 'equal' && flipOn() && !!S.game.first && S.game.active === other(bigP));
   document.body.classList.toggle('compact-body', compact);
   document.body.classList.toggle('nz-mini', noiseMini); document.body.classList.toggle('nopm', noPM); $('nopm').checked = noPM; $('nzmini').checked = noiseMini;
@@ -2407,9 +2446,10 @@ function render(){
   });
   $('v-focus').setAttribute('aria-pressed', String(viewMode === 'focus'));
   $('v-equal').setAttribute('aria-pressed', String(viewMode === 'equal'));
-  $('m-off').setAttribute('aria-checked', String(mode === 'offline'));
+  $('m-off').setAttribute('aria-checked', String(mode === 'offline' && !solo)); $('m-solo').setAttribute('aria-checked', String(isSolo()));
+  $('modedesc').textContent = mode === 'online' ? 'それぞれのスマホ・PCで開いて数値を同期します。ログイン不要。' : solo ? '相手は自分のトークンを使い、あなただけがこのツールを使う対戦向け。画面はいつも自分のままです。' : 'この端末を2人で使います。テーブルに置いて向かい合わせで。';
   $('m-on').setAttribute('aria-checked', String(mode === 'online'));
-  $('offopts').hidden = mode === 'online';
+  $('offopts').hidden = mode === 'online' || solo; $('layoutrow').hidden = isSolo();
   $('flip').disabled = viewMode !== 'equal' || pcWide.matches; $('flipnote').hidden = viewMode === 'equal' && !pcWide.matches;
   $('flipnote').textContent = pcWide.matches ? 'マウスで操作する横長の画面では使いません' : '「2人並べる」のときに使えます';
   $('follow').disabled = viewMode !== 'focus'; $('follownote').hidden = viewMode === 'focus';
@@ -2421,7 +2461,7 @@ function render(){
   const wb = $('watchbar'); wb.hidden = !(mode === 'online' && seat === 'watch' && !OV);
   if (!wb.hidden) wb.querySelectorAll('[data-wswap]').forEach(x => { const l = `${x.dataset.wswap.toUpperCase()}と交代`; x.title = pn(x.dataset.wswap) + 'と交代'; x.dataset.label = l; if (!x.classList.contains('armed')) setBtnLabel(x, l); });
   // 「自分だけ」で相手が見えていないときも、相手の勝利（VOL10）を出す
-  const hp = viewMode === 'focus' && !OV ? other(bigP) : null;
+  const hp = viewMode === 'focus' && !OV && !isSolo() ? other(bigP) : null;
   if (hp && S[hp].vol < 10) winHidden.delete(hp);
   $('winall').hidden = !(hp && S[hp].vol >= 10 && !winHidden.has(hp));
   if (!$('winall').hidden) $('winall-h').textContent = `${pn(hp)} の勝利`;
@@ -2429,15 +2469,15 @@ function render(){
   // 設定画面の名前欄：変えられる席だけ表示（オンラインでは自分の席。観戦中は出さない）
   let anyName = false;
   for (const p of ['p1','p2']){
-    const ok = canEdit(p) && !(mode === 'online' && seat === 'watch'), row = document.querySelector(`.nmrow[data-np="${p}"]`), inp = $('nm-' + p);
+    const ok = canEdit(p) && !(mode === 'online' && seat === 'watch') && !(isSolo() && p === 'p2'), row = document.querySelector(`.nmrow[data-np="${p}"]`), inp = $('nm-' + p);
     row.hidden = !ok; anyName = anyName || ok;
-    document.querySelector(`[data-nl="${p}"]`).textContent = mode === 'online' && seat === p ? `あなた（${p.toUpperCase()}）` : p.toUpperCase();
+    document.querySelector(`[data-nl="${p}"]`).textContent = mode === 'online' && seat === p ? `あなた（${p.toUpperCase()}）` : isSolo() ? '自分' : p.toUpperCase();
     if (document.activeElement !== inp) inp.value = S[p].name || '';
   }
   $('namegroup').hidden = !anyName;
 
   const g = S.game;
-  $('turnline').innerHTML = g.first ? `${esc(pn(g.active))} の番<small>${g.active === g.first ? '先攻' : '後攻'} ${Math.ceil((g.turn||1)/2)}ターン目</small>` : '先攻・後攻を決めましょう';
+  $('turnline').innerHTML = g.first ? `${esc(turnOf(g.active))}の番<small>${g.active === g.first ? '先攻' : '後攻'} ${Math.ceil((g.turn||1)/2)}ターン目</small>` : '先攻・後攻を決めましょう';
   document.querySelectorAll('.phases button').forEach(b => { b.setAttribute('aria-pressed', String(!!g.first && b.dataset.phase === g.phase)); b.disabled = !g.first; });
   $('hint').innerHTML = hintFor(g).map(h => `<li>${h}</li>`).join('');
   $('artist').checked = !!g.artist; $('artist').disabled = !g.first;
@@ -2445,8 +2485,10 @@ function render(){
   $('endturn').disabled = oppTurn;
   $('undo').hidden = mode === 'online' && seat !== 'p1' && seat !== 'p2'; $('undo').disabled = mode === 'online' ? !onHist.length : !hist.length;
   $('compactbtn2').textContent = compact ? '詳細' : '簡潔';
-  setBtnLabel($('endturn'), !g.first ? '先攻・後攻' : oppTurn ? '相手の手番' : 'ターン終了');
-  $('endturn').classList.toggle('primary', !!g.first);   // 先攻・後攻が決まるまでは金色にしない（使わない人も多く、一番目立つ必要はないため）
+  const sOpp = isSolo() && !!g.first && g.active === 'p2', tn = Math.ceil((g.turn || 1) / 2);
+  setBtnLabel($('endturn'), !g.first ? '先攻・後攻' : oppTurn ? '相手の手番' : isSolo() ? `<span class="tmain">${sOpp ? '相手' : '自分'}のターン終了</span><span class="tsub">いま${sOpp ? '相手' : '自分'}の番・${tn}ターン目</span>` : 'ターン終了');
+  $('endturn').classList.toggle('opp', sOpp);
+  $('endturn').classList.toggle('primary', !!g.first && !sOpp);   // 先攻・後攻が決まるまでは金色にしない（使わない人も多く、一番目立つ必要はないため）
 
   const d = g.dice, die = $('die');
   if (OV && d) lastDie = d.n;
@@ -2483,12 +2525,17 @@ function render(){
   $('fpsheet').hidden = !!g.first || fpClosed || !$('settings').hidden;   // 設定を開いている間は出さない
   setBtnLabel($('decide'), g.fp ? 'もう一度振る' : 'サイコロで決める'); $('decide').classList.toggle('primary', !g.fp);
   const fc = $('fpchoose');
-  if (g.fp){
+  const soloFirst = `<button class="btn primary" data-first="p1">自分が先攻</button><button class="btn" data-first="p2">自分が後攻</button>`;
+  if (g.fp && isSolo()){
+    fc.hidden = false;
+    fc.innerHTML = `<span class="note">自分 ${g.fp.p1} / 相手 ${g.fp.p2} → <b style="color:var(--fg)">${g.fp.w === 'p1' ? '自分' : '相手'}</b> が選択：</span>${soloFirst}`;
+  } else if (g.fp){
     fc.hidden = false;
     fc.innerHTML = `<span class="note">${esc(pn('p1'))} ${g.fp.p1} / ${esc(pn('p2'))} ${g.fp.p2} → <b style="color:var(--fg)">${esc(pn(g.fp.w))}</b> が選択：</span>
       <button class="btn primary" data-first="${g.fp.w}">${esc(pn(g.fp.w))}が先攻</button><button class="btn" data-first="${other(g.fp.w)}">${esc(pn(g.fp.w))}が後攻</button>`;
   } else { fc.hidden = true; fc.innerHTML = ''; }
-  const fm = `<button class="btn" data-first="p1">${esc(pn('p1'))}が先攻</button><button class="btn" data-first="p2">${esc(pn('p2'))}が先攻</button>`;
+  const fm = isSolo() ? soloFirst.replace(' primary', '') : `<button class="btn" data-first="p1">${esc(pn('p1'))}が先攻</button><button class="btn" data-first="p2">${esc(pn('p2'))}が先攻</button>`;
+  $('fpman').hidden = isSolo() && !!g.fp;   // サイコロの結果が出たら同じ選択肢が2組並ばないように
   if ($('fpmanual').dataset.h !== fm){ $('fpmanual').innerHTML = fm; $('fpmanual').dataset.h = fm; }
 
   $('log').innerHTML = (g.log || []).map(e => `<li><time>${esc(e.ts)}</time><span>${esc(e.m)}</span></li>`).join('') || '<li><span>まだ記録はありません</span></li>';
@@ -2947,10 +2994,16 @@ document.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => setTab(b
 $('netpill').onclick = () => $('setbtn').click();
 $('follow').onchange = e => store.set('kt-follow', e.target.checked ? '1' : '0');
 let firstVisit = false;
-$('m-off').onclick = () => {
-  if (mode === 'offline'){ if (firstVisit){ firstVisit = false; closeSettings(); } return; }   // 初回は「1台で遊ぶ」を選んだらそのまま盤面へ
-  teardown(); mode = 'offline'; seat = 'p1'; S = loadJSON('kt-offline') || defaults(); loadHist(); store.set('kt-mode', 'offline'); lastDie = S.game.dice ? S.game.dice.n : null; loadView(); bigP = followOn() && S.game.first ? S.game.active : 'p1'; render();
-};
+// 1台で遊ぶ／1人で使う：どちらも同じ端末の記録を使う（切り替えても数値は残る）。選んだらそのまま盤面へ
+function setOffline(toSolo){
+  if (mode === 'offline' && solo === toSolo){ if (firstVisit){ firstVisit = false; closeSettings(); } return; }
+  if (mode !== 'offline'){ teardown(); mode = 'offline'; seat = 'p1'; S = loadJSON('kt-offline') || defaults(); loadHist(); store.set('kt-mode', 'offline'); lastDie = S.game.dice ? S.game.dice.n : null; }
+  solo = toSolo; store.set('kt-solo', solo ? '1' : '0'); firstVisit = false; fpClosed = true;
+  loadView(); bigP = followOn() && S.game.first ? S.game.active : 'p1'; closeSettings();
+}
+$('m-off').onclick = () => setOffline(false);
+$('m-solo').onclick = () => setOffline(true);
+$('nextgame').onclick = $('nextgame2').onclick = e => resetMatch(e.currentTarget);
 $('m-on').onclick = () => { if (mode === 'online') return; persist(); hist.length = 0; mode = 'online'; store.set('kt-mode', 'online'); S = defaults(); loadView(); render(); };
 $('host').onclick = () => startHost(newCode(), null);
 $('copynetlog').onclick = async () => { const t = navigator.userAgent + '\n' + netLogs.join('\n'); try { await navigator.clipboard.writeText(t); toast('接続の記録をコピーしました'); } catch(e){ toast('コピーできませんでした'); } };
