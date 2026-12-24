@@ -19,6 +19,11 @@ input:focus-visible,button:focus-visible{outline:3px solid #7fa2ff;outline-offse
 </style>
 </head>
 <body>
+<main id="join" hidden>
+<h1>神椿TCG 対戦</h1>
+<div class="box"><b>招待された対戦に入ります</b><p id="jm" role="status">準備しています…</p></div>
+<small>相手のスマホで、部屋の画面を開いたままにしてもらってください。つながらない時は、SafariかChromeで開き直してください。非公式のファンメイドツールです。</small>
+</main>
 <main id="lock" hidden>
 <h1>対戦（オフライン版）</h1>
 <div class="box" id="home" hidden><b>先にホーム画面へ追加してください</b><p>共有ボタン →「ホーム画面に追加」。そのあと、できたアイコンから開いて合言葉を入れます。</p></div>
@@ -27,9 +32,11 @@ input:focus-visible,button:focus-visible{outline:3px solid #7fa2ff;outline-offse
 </main>
 <script>
 (() => {
-const BIN = './app-a6675ce06e.bin', KEY = 'ktcg-key', $ = id => document.getElementById(id), st = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const BIN = './app-9e57c5bed7.bin', KEY = 'ktcg-key', $ = id => document.getElementById(id), st = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const b64 = u => btoa(String.fromCharCode(...u)), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+const J = (/^#r=([a-z0-9]{12})$/.exec(location.hash) || [])[1];                // 招待リンクで開いた人（合言葉は使わない）
+addEventListener('hashchange', () => location.reload());
+if (!J && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 let bin = null;
 const load = async () => {
   if (bin) return bin; const r = await fetch(BIN).catch(() => null);
@@ -40,7 +47,7 @@ const load = async () => {
 // 中身: 先頭16バイト=塩、次の12バイト=初期値、残り=暗号文（AES-GCM）
 const open = async raw => { const u = await load(), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(16, 28) }, k, u.subarray(28))); };
 const derive = async w => { const u = await load(), p = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: u.subarray(0, 16), iterations: 310000 }, p, 256)); };
-const show = html => { try { sessionStorage.removeItem('ktcg-rl'); } catch (e) {} document.open(); document.write(html); document.close(); };
+const show = html => { try { sessionStorage.removeItem('ktcg-rl'); } catch (e) {} window.KDHTML = html; document.open(); document.write(html); document.close(); };
 const NET = '読み込めませんでした。電波のある所で開き直してください。';
 const ask = m => { $('lock').hidden = false; $('msg').textContent = m || ''; const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1); $('home').hidden = !(ios && !navigator.standalone); };
 $('f').onsubmit = async e => {
@@ -49,6 +56,17 @@ $('f').onsubmit = async e => {
   try { const raw = await derive(w), html = await open(raw); st.set(KEY, b64(raw)); show(html); }
   catch (x) { $('msg').textContent = x.message === 'net' ? NET : '合言葉が違います。'; $('go').disabled = false; $('k').focus(); }
 };
+// 招待: 相手のスマホから、この画面の中身を受け取って開く
+const join = async () => {
+  $('join').hidden = false; const say = t => { $('jm').textContent = t; };
+  try { if (!window.Peer) await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = './peerjs.min.js'; s.onload = ok; s.onerror = ng; document.head.append(s); }); } catch (e) { say('通信の部品を読み込めませんでした。電波のある所で開き直してください。'); return; }
+  const go = () => {
+    say('相手のスマホにつないでいます…'); const p = new Peer(window.KDPEER || {}); let end = false, tm = 0; const next = (t, ms) => { if (end) return; end = true; clearTimeout(tm); try { p.destroy(); } catch (e) {} say(t); setTimeout(go, ms || 3000); };
+    p.on('open', () => { const c = p.connect('ktd-' + J, { reliable: true, metadata: { k: 'app' } }); c.on('open', () => say('対戦の画面を受け取っています…')); c.on('data', d => { let m; try { m = JSON.parse(d); } catch (e) { return; } if (m.t !== 'app' || end) return; end = true; clearTimeout(tm); setTimeout(() => { try { p.destroy(); } catch (e) {} show(m.html); }, 60); }); c.on('close', () => next('途中で切れました。もう一度つないでいます…')); });
+    p.on('error', e => next(e.type === 'peer-unavailable' ? '相手の部屋の画面がまだ開いていません。開くのを待っています…' : 'つながりませんでした。もう一度つないでいます…')); tm = setTimeout(() => next('時間がかかっています。もう一度つないでいます…', 500), 40000);
+  }; go();
+};
+if (J) { join(); return; }
 (async () => { const s = st.get(KEY); if (!s) return ask(); let u; try { u = un(s); await load(); } catch (e) { return ask(e.message === 'net' ? NET : ''); } try { show(await open(u)); } catch (e) { ask('合言葉をもう一度入れてください。'); } })();
 })();
 </script>
