@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>対戦（オフライン版）</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d1020" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="対戦">
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f6,#0d1020);--mat:light-dark(#fff,#161a31);--line:light-dark(#d5d9e6,#2a3054);--ink:light-dark(#151a2e,#eef0fa);--sub:light-dark(#5a6182,#9aa1c4);--acc:#c8203c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans",system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:28px 16px 60px}main[hidden]{display:none}h1{font-size:22px;line-height:1.2;margin:0 0 14px;font-weight:800}
+.box{background:var(--mat);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}.box b{display:block;margin-bottom:2px}.box p{margin:0}
+label{display:block;font-weight:700}input{display:block;width:100%;min-height:50px;margin:6px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font:600 18px/1 ui-monospace,Menlo,monospace}
+button{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 17px/1 "Hiragino Sans",system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.55}
+input:focus-visible,button:focus-visible{outline:3px solid #7fa2ff;outline-offset:2px}#msg{min-height:1.6em;margin:10px 0 0;font-weight:700}small{color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<main id="lock" hidden>
+<h1>対戦（オフライン版）</h1>
+<div class="box" id="home" hidden><b>先にホーム画面へ追加してください</b><p>共有ボタン →「ホーム画面に追加」。そのあと、できたアイコンから開いて合言葉を入れます。</p></div>
+<form class="box" id="f"><label>合言葉<input id="k" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="xxxx-xxxx-xxxx"></label><button id="go">開く</button><p id="msg" role="status"></p></form>
+<small>個人用のページです。合言葉は、この端末で1回入れるだけです。</small>
+</main>
+<script>
+(() => {
+const BIN = './app-725d5d728e.bin', KEY = 'ktcg-key', $ = id => document.getElementById(id), st = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const b64 = u => btoa(String.fromCharCode(...u)), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+let bin = null;
+const load = async () => {
+  if (bin) return bin; const r = await fetch(BIN).catch(() => null);
+  if (!r) throw Error('net');
+  if (!r.ok) { let n = 1; try { n = +sessionStorage.getItem('ktcg-rl') || 0; sessionStorage.setItem('ktcg-rl', n + 1); } catch (e) {} if (n < 1) { location.reload(); await new Promise(() => {}); } throw Error('net'); }
+  return bin = new Uint8Array(await r.arrayBuffer());
+};
+// 中身: 先頭16バイト=塩、次の12バイト=初期値、残り=暗号文（AES-GCM）
+const open = async raw => { const u = await load(), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(16, 28) }, k, u.subarray(28))); };
+const derive = async w => { const u = await load(), p = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: u.subarray(0, 16), iterations: 310000 }, p, 256)); };
+const show = html => { try { sessionStorage.removeItem('ktcg-rl'); } catch (e) {} document.open(); document.write(html); document.close(); };
+const NET = '読み込めませんでした。電波のある所で開き直してください。';
+const ask = m => { $('lock').hidden = false; $('msg').textContent = m || ''; const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1); $('home').hidden = !(ios && !navigator.standalone); };
+$('f').onsubmit = async e => {
+  e.preventDefault(); const w = $('k').value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!w) { $('k').focus(); return; }
+  $('go').disabled = true; $('msg').textContent = '開いています…';
+  try { const raw = await derive(w), html = await open(raw); st.set(KEY, b64(raw)); show(html); }
+  catch (x) { $('msg').textContent = x.message === 'net' ? NET : '合言葉が違います。'; $('go').disabled = false; $('k').focus(); }
+};
+(async () => { const s = st.get(KEY); if (!s) return ask(); let u; try { u = un(s); await load(); } catch (e) { return ask(e.message === 'net' ? NET : ''); } try { show(await open(u)); } catch (e) { ask('合言葉をもう一度入れてください。'); } })();
+})();
+</script>
+</body>
+</html>
