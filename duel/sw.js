@@ -1,5 +1,5 @@
 // 対戦（オフライン版）: 電波がなくても開けるように、全部のファイルを端末に置く（このフォルダだけが対象）
-const V = '725d5d728e', CACHE = 'ktd-' + V, CORE = ['./', './app-' + V + '.bin', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const V = 'b7172f7564', CACHE = 'ktd-' + V, CORE = ['./', './app-' + V + '.bin', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 const fill = async () => {
   const c = await caches.open(CACHE);
   await Promise.all(CORE.map(async u => {
